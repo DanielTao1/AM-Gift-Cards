@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Aming's Massage · VIP & Gift Card</title>
+  <meta name="theme-color" content="#0b0b0b">
+  <style>
+    :root{--bg:#090909;--panel:#141414;--panel2:#1b1b1b;--gold:#d6b56d;--gold2:#f0d99c;--muted:#a7a7a7;--line:#2b2b2b;--red:#d96b6b;--green:#7cc69a;--glow:#292115;--bg0:#0a0a0a;--tint:#2a2418;--tierbg:#1d1b17;--tierline:#4a3c25;--bar1:#a77d35;--notice:#211d15;--btntxt:#17130b;--panelbg:rgba(20,20,20,.94);--r:16px;--br:10px}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0%,var(--glow) 0,var(--bg0) 34rem) fixed;color:#f5f2eb;font:15px/1.5 Inter,system-ui,Arial,sans-serif}
+    button,input{font:inherit}button{cursor:pointer;border:0;border-radius:var(--br);padding:11px 16px;background:linear-gradient(135deg,var(--gold2),var(--gold));color:var(--btntxt);font-weight:750}
+    button.secondary{background:#252525;color:#eee;border:1px solid #383838}button.danger{background:#542929;color:#ffeaea}
+    input{width:100%;background:#0d0d0d;border:1px solid #393939;border-radius:9px;padding:11px;color:white;outline:none}
+    input:focus{border-color:var(--gold)}label{display:block;color:#c8c1b3;font-size:13px;margin:9px 0 5px}
+    .wrap{max-width:1240px;margin:auto;padding:26px}.top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:26px}
+    .brand{display:flex;align-items:center;gap:13px}.mark{width:43px;height:43px;border:1px solid var(--gold);border-radius:13px;display:grid;place-items:center;color:var(--gold);font-weight:900;font-size:20px}
+    h1{font-size:20px;margin:0;letter-spacing:.3px}small,.muted{color:var(--muted)}.topright{display:flex;align-items:center;gap:12px}
+    .layout{display:grid;grid-template-columns:220px 1fr;gap:20px}.nav,.panel,.stat{background:var(--panelbg);border:1px solid var(--line);border-radius:var(--r)}
+    .nav{padding:12px;height:max-content;position:sticky;top:18px}.nav button{width:100%;text-align:left;margin:3px 0;background:transparent;color:#ccc;font-weight:550}.nav button.active,.nav button:hover{background:var(--tint);color:var(--gold2)}
+    .content{min-width:0}.heading{display:flex;justify-content:space-between;align-items:end;margin-bottom:17px}.heading h2{font-size:25px;margin:0}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:17px}
+    .stat{padding:17px}.stat span{color:var(--muted);font-size:13px}.stat strong{display:block;font-size:27px;margin-top:5px;color:var(--gold2)}
+    .panel{padding:19px;margin-bottom:16px}.panel h3{margin:0 0 14px;font-size:16px}.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.field{flex:1;min-width:150px}
+    table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:12px 9px;border-bottom:1px solid #2b2b2b;white-space:nowrap}th{color:#c8b98f;font-weight:650}td{color:#e8e5df}.tablewrap{overflow:auto}
+    .pill{display:inline-block;padding:4px 9px;border-radius:30px;background:#26392d;color:#9ee0b3;font-size:12px}.pill.used{background:#3b3030;color:#e9a6a6}
+    .hidden{display:none!important}.auth{max-width:430px;margin:8vh auto;padding:28px}.auth h2{margin-top:0}.msg{min-height:22px;color:var(--gold2);font-size:13px;margin-top:9px}
+    .bar{height:10px;border-radius:20px;background:#303030;overflow:hidden;margin:12px 0}.bar>div{height:100%;background:linear-gradient(90deg,var(--bar1),var(--gold2));width:0}
+    .tiergrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.tier{background:var(--tierbg);border:1px solid var(--tierline);padding:14px;border-radius:12px}.tier b{display:block;color:var(--gold2);font-size:18px}
+    .notice{border-left:3px solid var(--gold);padding:10px 13px;background:var(--notice);color:#d8cfbc;font-size:13px;border-radius:5px}
+    .sw{display:flex;gap:5px;margin:8px 0}.sw i{width:22px;height:22px;border-radius:50%;border:1px solid #fff3;display:block}.tier p{margin:10px 0 0}.tier small{display:block}
+    #fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}#fx span{position:absolute;user-select:none;will-change:transform}
+    @keyframes fx-fall{0%{transform:translate(0,-12vh) rotate(0);opacity:0}10%{opacity:.85}50%{transform:translate(30px,50vh) rotate(180deg)}100%{transform:translate(-20px,112vh) rotate(360deg);opacity:.85}}
+    @keyframes fx-rise{0%{transform:translate(0,112vh) scale(.8);opacity:0}10%{opacity:.85}50%{transform:translate(25px,50vh)}100%{transform:translate(-15px,-12vh) scale(1.1);opacity:0}}
+    @keyframes fx-float{0%,100%{transform:translate(0,0)}50%{transform:translate(35px,-28px)}}
+    @keyframes fx-twinkle{0%,100%{opacity:.1;transform:scale(.6)}50%{opacity:.95;transform:scale(1.25)}}
+    @keyframes fx-fly{0%{transform:translate(-12vw,0)}25%{transform:translate(20vw,-25px)}50%{transform:translate(55vw,10px)}75%{transform:translate(85vw,-20px)}100%{transform:translate(112vw,0)}}
+    @keyframes shine{from{background-position:200% 0}to{background-position:-200% 0}}
+    @keyframes neon{0%,100%{box-shadow:0 0 6px var(--gold)}50%{box-shadow:0 0 20px var(--gold2)}}
+    @keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.13)}}
+    @keyframes wig{0%,100%{rotate:0deg}25%{rotate:-3deg}75%{rotate:3deg}}
+    @keyframes fog{from{transform:translateX(-6%)}to{transform:translateX(6%) translateY(-4%)}}
+    body[data-fx~="shine"] :is(main,.auth,.box) button:not(.secondary):not(.danger){background:linear-gradient(110deg,var(--gold) 35%,#fff8dc 50%,var(--gold) 65%);background-size:250% 100%;animation:shine 3.2s linear infinite}
+    body[data-fx~="glow"] :is(.panel,.stat){box-shadow:0 0 22px color-mix(in srgb,var(--gold) 20%,transparent)}
+    body[data-fx~="neon"] :is(.panel,.stat,.nav){border-color:var(--gold);animation:neon 3s ease-in-out infinite}
+    body[data-fx~="neon"] :is(h1,h2,strong){text-shadow:0 0 10px var(--gold)}
+    body[data-fx~="beat"] .mark{animation:beat 1.6s ease-in-out infinite;box-shadow:0 0 14px var(--gold)}
+    body[data-fx~="wiggle"] button:hover{animation:wig .4s}
+    body[data-fx~="cute"]{font-family:ui-rounded,"Hiragino Maru Gothic ProN","Comic Sans MS","Chalkboard SE",system-ui,sans-serif}
+    body[data-fx~="fog"]::after{content:"";position:fixed;inset:-20%;pointer-events:none;z-index:4;background:radial-gradient(ellipse at 20% 80%,rgba(180,255,220,.13),transparent 50%),radial-gradient(ellipse at 80% 70%,rgba(200,255,240,.10),transparent 55%);animation:fog 18s ease-in-out infinite alternate}
+    @media (prefers-reduced-motion:reduce){#fx{display:none}body[data-fx] *{animation:none!important}}
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:grid;place-items:center;z-index:50;padding:16px}.box{width:100%;max-width:380px;margin:0}.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#211d15;border:1px solid var(--gold);color:var(--gold2);padding:12px 18px;border-radius:12px;z-index:60;max-width:90%;text-align:center}
+    @media(max-width:850px){.layout{grid-template-columns:1fr}.nav{position:static;display:flex;overflow:auto}.nav button{width:auto;white-space:nowrap}.grid{grid-template-columns:repeat(2,1fr)}.tiergrid{grid-template-columns:repeat(2,1fr)}.wrap{padding:15px}}
+    @media(max-width:480px){.grid{grid-template-columns:1fr 1fr}.top{align-items:flex-start}.topright{flex-direction:column;align-items:end}.heading{align-items:flex-start;gap:10px;flex-direction:column}}
+  </style>
+</head>
+<body>
+<div id="authView" class="auth panel">
+  <div class="brand"><div class="mark">A</div><div><h1>AMING'S MASSAGE</h1><small>VIP & Gift Card Portal</small></div></div>
+  <h2 style="margin-top:28px">Welcome back</h2>
+  <p class="muted">Sign in with your email and password. First time? Enter an email and password, then press Create account (this first account becomes the admin).</p>
+  <label>Email</label><input id="email" type="email" autocomplete="username" placeholder="name@example.com">
+  <label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="At least 6 characters">
+  <div class="row" style="margin-top:16px"><button id="loginBtn">Sign in</button><button id="registerBtn" class="secondary">Create account</button></div>
+  <div class="row" style="margin-top:10px"><button id="resetBtn" class="secondary">Forgot password?</button></div>
+  <div id="authMsg" class="msg"></div>
+</div>
+
+<div id="appView" class="wrap hidden">
+  <header class="top">
+    <div class="brand"><div class="mark">A</div><div><h1>AMING'S MASSAGE</h1><small>Gift Card · VIP · Rewards Management</small></div></div>
+    <div class="topright"><small id="userEmail"></small><button id="logoutBtn" class="secondary">Sign out</button></div>
+  </header>
+  <div class="layout">
+    <nav class="nav">
+      <button class="active" data-page="dashboard">Dashboard</button>
+      <button data-page="cards">Gift Cards</button>
+      <button data-page="vip">VIP & Rewards</button>
+      <button data-page="shop">Coin Shop</button>
+      <button data-page="skins">Skins</button>
+      <button data-page="history">History</button>
+    </nav>
+    <main class="content">
+      <section id="page-dashboard">
+        <div class="heading"><div><h2>Dashboard</h2><small>Store-wide account overview</small></div></div>
+        <div class="grid">
+          <div class="stat"><span>Total Gift Cards</span><strong id="totalCards">—</strong></div>
+          <div class="stat"><span>Available Balance</span><strong id="availableValue">—</strong></div>
+          <div class="stat"><span>Redeemed Cards</span><strong id="redeemedCards">—</strong></div>
+          <div class="stat"><span>Outstanding Value</span><strong id="outstandingValue">—</strong></div>
+        </div>
+        <div class="panel"><h3>Store VIP Progress</h3><div class="row" style="justify-content:space-between"><div><small>Current level</small><h2 id="vipLevel" style="color:var(--gold2);margin:3px 0">VIP 0</h2></div><div style="text-align:right"><small>Total lifetime XP</small><h2 id="vipXp" style="margin:3px 0">0 XP</h2></div></div><div class="bar"><div id="xpBar"></div></div><small id="nextTierText">Next level: 100 XP</small></div>
+        <div class="panel"><h3>VIP Level Rules</h3><div class="tiergrid" id="tierSummary"></div></div>
+      </section>
+
+      <section id="page-cards" class="hidden">
+        <div class="heading"><div><h2>Gift Card Management</h2><small>Create cards and securely redeem balances</small></div></div>
+        <div class="panel">
+          <h3>Create Gift Card</h3>
+          <div class="row"><div class="field"><label>Card number</label><input id="newCode" placeholder="AM-2026-0001"></div><div class="field"><label>Face value (USD)</label><input id="newAmount" type="number" min="1" step=".01" placeholder="100"></div><div class="field"><label>Customer / note (optional)</label><input id="newNote" placeholder="Customer name"></div><button id="createCardBtn">Add Card</button></div>
+          <div id="cardMsg" class="msg"></div>
+        </div>
+        <div class="panel"><div class="row" style="justify-content:space-between"><h3>Gift Cards</h3><div style="min-width:220px"><input id="cardSearch" placeholder="Search card / customer"></div></div>
+          <div class="tablewrap"><table><thead><tr><th>Card Number</th><th>Customer / Note</th><th>Original</th><th>Balance</th><th>Status</th><th>Action</th></tr></thead><tbody id="cardsBody"></tbody></table></div>
+        </div>
+      </section>
+
+      <section id="page-vip" class="hidden">
+        <div class="heading"><div><h2>VIP & Rewards</h2><small>Shared store account · XP is issued only when a card is fully redeemed</small></div></div>
+        <div class="panel"><h3>Store VIP Account</h3><div class="grid"><div class="stat"><span>Current VIP</span><strong id="vipLevel2">VIP 0</strong></div><div class="stat"><span>Lifetime XP</span><strong id="vipXp2">0</strong></div><div class="stat"><span>Coin Balance</span><strong id="coinBalance">0</strong></div><div class="stat"><span>Rewards Claimed</span><strong id="claimedRewards">0</strong></div></div><p class="notice">VIP XP = completed gift card face value in USD. A card grants XP once only, after its remaining balance reaches $0. VIP rewards are credited once per level.</p></div>
+        <div class="panel"><h3>VIP Milestones</h3><div class="tablewrap"><table><thead><tr><th>Level</th><th>Lifetime XP required</th><th>Coin reward</th><th>Status</th></tr></thead><tbody id="vipMilestones"></tbody></table></div></div>
+      </section>
+
+      <section id="page-shop" class="hidden">
+        <div class="heading"><div><h2>Coin Shop</h2><small>Cosmetic skins only · each skin can be bought once · Coins have no cash value</small></div></div>
+        <div class="panel"><h3>Store Coin Wallet</h3><strong id="shopCoins" style="font-size:30px;color:var(--gold2)">0 Coins</strong><p class="muted">Coins are internal website points. They cannot be exchanged for cash, refunds, gift card value, or services.</p></div>
+        <div class="panel"><h3>Cosmetic Catalogue</h3><div id="shopItems"></div></div>
+      </section>
+
+      <section id="page-skins" class="hidden">
+        <div class="heading"><div><h2>Skin Manager</h2><small>Equip or unequip the skins you own · applies to the whole store</small></div></div>
+        <div class="panel"><h3>Currently Equipped</h3><strong id="equippedName" style="font-size:26px;color:var(--gold2)">Default (Original)</strong><p class="muted" id="equippedHint"></p></div>
+        <div class="panel"><h3>My Skins</h3><div id="skinList" class="tiergrid"></div></div>
+      </section>
+
+      <section id="page-history" class="hidden">
+        <div class="heading"><div><h2>Transaction History</h2><small>Audit log · saved in this browser</small></div><div class="row"><button id="exportBtn" class="secondary">Export backup</button><button id="importBtn" class="secondary">Import backup</button><input id="importFile" type="file" accept="application/json" class="hidden"></div></div>
+        <div class="panel"><div class="tablewrap"><table><thead><tr><th>Date</th><th>Type</th><th>Details</th><th>Amount</th><th>By</th></tr></thead><tbody id="historyBody"></tbody></table></div></div>
+        <div class="panel"><h3>Danger Zone</h3><p class="muted">Delete everything saved in this browser (gift cards, XP, coins, skins, history and accounts). The site goes back to a brand-new start. This cannot be undone — export a backup first if you might need the data.</p><button id="clearBtn" class="danger">Clear all data</button></div>
+      </section>
+    </main>
+  </div>
+</div>
+<div id="fx"></div>
+<div id="modal" class="modal hidden"><div class="panel box"><h3 id="mTitle"></h3><p id="mText" class="muted"></p><input id="mInput" type="number" step=".01" min="0.01"><div class="row" style="margin-top:14px"><button id="mOk">Confirm</button><button id="mCancel" class="secondary">Cancel</button></div><div id="mMsg" class="msg"></div></div></div>
+<div id="toast" class="toast hidden"></div>
+<script>
+
+const KEY="amings_vip_v1";
+const blank=()=>({users:[],cards:[],settings:{lifetimeXp:0,coins:0,claimedLevels:[]},history:[],skins:{owned:[],equipped:null}});
+function norm(d){d=Object.assign(blank(),d);d.skins=Object.assign({owned:[],equipped:null},d.skins);if(!Array.isArray(d.skins.owned))d.skins.owned=[];return d}
+let data=load(), currentUser=sessionStorage.getItem("amings_user");
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));return d&&Array.isArray(d.users)?norm(d):blank()}catch(e){return blank()}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){toast("Could not save data in this browser: "+e.message)}}
+const $=id=>document.getElementById(id), money=n=>"$"+Number(n||0).toFixed(2);
+function msg(id,t){$(id).textContent=t||""}
+function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+
+/* ---------- in-page dialogs (browsers may block alert/prompt) ---------- */
+function toast(t){const el=$("toast");el.textContent=t;el.classList.remove("hidden");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.add("hidden"),3500)}
+function openModal({title,text,input,value,okText,onOk,danger}){
+  $("mTitle").textContent=title;$("mText").textContent=text||"";msg("mMsg","");
+  $("mInput").classList.toggle("hidden",!input);$("mInput").value=value==null?"":value;$("mOk").textContent=okText||"Confirm";$("mOk").className=danger?"danger":"";
+  $("modal").classList.remove("hidden");if(input)setTimeout(()=>{$("mInput").focus();$("mInput").select()},50);
+  $("mOk").onclick=()=>{try{onOk(input?$("mInput").value:null);$("modal").classList.add("hidden")}catch(e){msg("mMsg",e.message)}};
+  $("mCancel").onclick=()=>$("modal").classList.add("hidden");
+  $("mInput").onkeydown=e=>{if(e.key==="Enter")$("mOk").click()};
+}
+
+/* ---------- auth (passwords stored only as salted SHA-256 hashes) ---------- */
+async function sha(s){
+  if(window.crypto&&crypto.subtle){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+  let h=5381;for(const ch of s)h=((h<<5)+h+ch.charCodeAt(0))|0;return "f"+h;
+}
+function newSalt(){const a=new Uint8Array(12);(window.crypto||{getRandomValues:x=>x.map(()=>Math.random()*256)}).getRandomValues(a);return [...a].map(x=>x.toString(16).padStart(2,"0")).join("")}
+function showAuth(){$("authView").classList.remove("hidden");$("appView").classList.add("hidden")}
+function showApp(){$("authView").classList.add("hidden");$("appView").classList.remove("hidden");$("userEmail").textContent=currentUser||"";startData()}
+$("loginBtn").onclick=async()=>{
+  const email=$("email").value.trim().toLowerCase(),pw=$("password").value;
+  const u=data.users.find(x=>x.email===email);
+  if(!u||await sha(u.salt+pw)!==u.hash){msg("authMsg","Wrong email or password.");return}
+  currentUser=email;sessionStorage.setItem("amings_user",email);$("password").value="";msg("authMsg","");showApp();
+};
+$("registerBtn").onclick=async()=>{
+  const email=$("email").value.trim().toLowerCase(),pw=$("password").value;
+  if(data.users.length>0){msg("authMsg","An account already exists. Please sign in.");return}
+  if(!/^\S+@\S+\.\S+$/.test(email)){msg("authMsg","Enter a valid email.");return}
+  if(pw.length<6){msg("authMsg","Password must be at least 6 characters.");return}
+  const salt=newSalt();data.users.push({email,salt,hash:await sha(salt+pw),role:"admin"});save();
+  currentUser=email;sessionStorage.setItem("amings_user",email);$("password").value="";msg("authMsg","");showApp();
+};
+$("resetBtn").onclick=()=>msg("authMsg","Email reset is not available in this version. Data and password live only in this browser; if you forget the password, restore from an exported backup after clearing this site's data.");
+$("logoutBtn").onclick=()=>{currentUser=null;sessionStorage.removeItem("amings_user");showAuth()};
+
+
+/* ---------- skins ---------- */
+const V=(gold,gold2,glow,bg0,tint,tierbg,tierline,bar1,notice,line,btntxt,extra)=>Object.assign({"--gold":gold,"--gold2":gold2,"--glow":glow,"--bg0":bg0,"--tint":tint,"--tierbg":tierbg,"--tierline":tierline,"--bar1":bar1,"--notice":notice,"--line":line,"--btntxt":btntxt},extra||{});
+const CUTE={"--r":"24px","--br":"999px"};
+const SKINS={
+  gold:{name:"Gold Button Skin",tag:"Classic",price:50,desc:"Shimmering gold buttons",fx:"shine",
+    vars:V("#f5c542","#ffe58a","#2e2410","#0a0a0a","#2f2612","#1d1a12","#5a4a1c","#b8891b","#211c10","#2b2b2b","#1a1204")},
+  emerald:{name:"Emerald Number Theme",tag:"Classic",price:100,desc:"Emerald green with sparkling gems",fx:"glow",p:["✦","◆","✧"],mode:"twinkle",n:16,pc:"#7dffc0",
+    vars:V("#3ddc97","#a8f5cf","#0f2a1f","#050c09","#12281f","#101c17","#235c43","#1f8f5f","#0f1f18","#1f3a2e","#04150d")},
+  midnight:{name:"Midnight UI Theme",tag:"Classic",price:250,desc:"Deep blue night with twinkling stars",fx:"",p:["★","✧","✦"],mode:"twinkle",n:22,pc:"#c3d4ff",
+    vars:V("#7aa2ff","#c3d4ff","#10183a","#05070f","#141b3a","#0f1428","#2b3b7a","#3c56b8","#0e1430","#1f2850","#060b1f")},
+  royal:{name:"Royal Gold Theme",tag:"Classic",price:500,desc:"Purple & gold, glowing panels, rising crowns",fx:"glow shine",p:["👑","✨","💎"],mode:"rise",n:12,
+    vars:V("#ffd24d","#fff0b3","#3a1f4d","#0b0610","#2d1b3d","#1c1226","#6b4a8a","#c28a1b","#1d1226","#3d2a52","#241500")},
+  sakura:{name:"Sakura Blossom",tag:"Cute",price:800,desc:"Soft pink, round corners, falling petals",fx:"cute wiggle",p:["🌸","🌸","💮"],mode:"fall",n:18,
+    vars:V("#ff8fb8","#ffd1e3","#4a1f35","#150a10","#3a1a2a","#27121c","#8a3f62","#d9588a","#2a1420","#4a2336","#3a0f22",CUTE)},
+  boba:{name:"Bubble Tea Pink",tag:"Cute",price:1500,desc:"Milk-tea colours with floating bubbles",fx:"cute wiggle",p:["🧋","🫧","🤎"],mode:"rise",n:16,
+    vars:V("#e8b98f","#fbe3cc","#3b2a22","#120d0a","#33241c","#241a15","#7a5a45","#b9825a","#271c16","#42302a","#2a1608",CUTE)},
+  kitty:{name:"Kitty Paws",tag:"Cute",price:2000,desc:"Lavender dream with floating paws & kitties",fx:"cute wiggle",p:["🐾","🐱","🎀"],mode:"float",n:14,
+    vars:V("#b9a3ff","#e4dbff","#2c2250","#0c0a18","#261f45","#1a1530","#5c4aa8","#7b63e0","#181330","#2f2757","#1a1040",CUTE)},
+  candy:{name:"Starry Candy",tag:"Cute",price:2500,desc:"Mint & candy sparkles with twinkling stars",fx:"cute glow",p:["⭐","🍭","🍬","✨"],mode:"twinkle",n:20,
+    vars:V("#6fe3d0","#c7fff3","#1d3a40","#07100f","#17323a","#10242a","#2f7a82","#38b6b0","#10252b","#244650","#04201d",CUTE)},
+  bloodmoon:{name:"Blood Moon",tag:"Dark",price:3333,desc:"Crimson glow, heartbeat logo, rising embers",fx:"beat glow",p:["🔥","🩸","•"],mode:"rise",n:16,pc:"#ff5a4d",
+    vars:V("#ff4d4d","#ffb3b3","#4a0a0a","#070303","#2a0d0d","#1a0b0b","#6b1e1e","#a31616","#1c0b0b","#3a1515","#1a0505")},
+  bat:{name:"Gothic Bat Night",tag:"Dark",price:5000,desc:"Violet night with bats flying across",fx:"glow",p:["🦇","🦇","🌙"],mode:"fly",n:9,
+    vars:V("#b36bff","#e0c2ff","#2a0f45","#08040d","#26123d","#170c24","#5b2d8f","#7d3bd1","#180c26","#33194d","#16062a")},
+  neon:{name:"Neon Cyber Night",tag:"Dark",price:6666,desc:"Pulsing neon borders and glowing text",fx:"neon",p:["◆","✦","+"],mode:"twinkle",n:22,pc:"#ff4df0",
+    vars:V("#00f0ff","#ff4df0","#1a0033","#05010a","#15093a","#0b0620","#1d6fa8","#00b8d4","#0c0728","#2a1559","#001418")},
+  haunted:{name:"Haunted Mist",tag:"Dark",price:8888,desc:"Drifting fog and floating ghosts",fx:"fog",p:["👻","💀","🕯️"],mode:"float",n:12,
+    vars:V("#8fe3b4","#d5ffe8","#0f2a24","#050a09","#12302a","#0c1a17","#2c6b57","#3aa07a","#0b1c18","#1d3a33","#04180f")}
+};
+const VARKEYS=["--gold","--gold2","--glow","--bg0","--tint","--tierbg","--tierline","--bar1","--notice","--line","--btntxt","--r","--br","--panelbg"];
+function applySkin(){
+  const sk=SKINS[data.skins.equipped],b=document.body,fx=$("fx");
+  VARKEYS.forEach(k=>b.style.removeProperty(k));fx.innerHTML="";b.dataset.fx="";
+  if(!sk)return;
+  Object.entries(sk.vars).forEach(([k,v])=>b.style.setProperty(k,v));b.dataset.fx=sk.fx||"";
+  if(!sk.p)return;
+  const R=(a,z)=>a+Math.random()*(z-a);
+  for(let i=0;i<(sk.n||16);i++){
+    const e=document.createElement("span"),m=sk.mode;
+    e.textContent=sk.p[i%sk.p.length];e.style.left=R(0,96)+"%";e.style.fontSize=R(14,30)+"px";if(sk.pc)e.style.color=sk.pc;
+    const dur=m==="float"?R(4,8):m==="twinkle"?R(2,5):m==="fly"?R(14,26):R(9,18);
+    e.style.top=(m==="fall"||m==="rise")?"0":m==="fly"?R(5,70)+"%":R(2,95)+"%";
+    if(m==="fly")e.style.left="0";
+    e.style.animation=`fx-${m} ${dur}s ${-R(0,dur)}s ${m==="float"||m==="twinkle"?"ease-in-out":"linear"} infinite`;
+    fx.appendChild(e);
+  }
+}
+function equipSkin(id){data.skins.equipped=id||null;save();applySkin();refresh()}
+const swatch=sk=>`<span class="sw">${[sk.vars["--gold2"],sk.vars["--gold"],sk.vars["--glow"]].map(c=>`<i style="background:${c}"></i>`).join("")}</span>`;
+function renderShop(){
+  const owned=data.skins.owned;
+  $("shopItems").innerHTML=["Classic","Cute","Dark"].map(tag=>`<h3 style="margin:16px 0 10px">${tag} skins</h3><div class="tiergrid">${Object.entries(SKINS).filter(([,s])=>s.tag===tag).map(([id,s])=>`<div class="tier"><b>${esc(s.name)}</b>${swatch(s)}<small>${s.price} Coins · ${esc(s.desc)}</small><p>${owned.includes(id)?"<span class='pill'>Owned</span>":`<button class="secondary buy" data-id="${id}">Purchase</button>`}</p></div>`).join("")}</div>`).join("");
+  document.querySelectorAll(".buy").forEach(b=>b.onclick=()=>{try{purchaseCosmetic(b.dataset.id);refresh();toast("Purchase successful. Equip it in the Skins page.")}catch(e){toast(e.message)}});
+}
+function renderSkins(){
+  const eq=data.skins.equipped,owned=data.skins.owned.filter(id=>SKINS[id]);
+  $("equippedName").textContent=SKINS[eq]?SKINS[eq].name:"Default (Original)";
+  $("equippedHint").textContent=owned.length?"":"You don't own any skins yet. Buy one in the Coin Shop.";
+  const def=`<div class="tier"><b>Default (Original)</b><small>No effects</small><p>${SKINS[eq]?'<button class="secondary eq" data-id="">Equip</button>':"<span class='pill'>Equipped</span>"}</p></div>`;
+  $("skinList").innerHTML=def+owned.map(id=>{const s=SKINS[id];return `<div class="tier"><b>${esc(s.name)}</b>${swatch(s)}<small>${s.tag} · ${esc(s.desc)}</small><p>${eq===id?`<span class='pill'>Equipped</span> <button class="secondary eq" data-id="">Unequip</button>`:`<button class="secondary eq" data-id="${id}">Equip</button>`}</p></div>`}).join("");
+  document.querySelectorAll(".eq").forEach(b=>b.onclick=()=>equipSkin(b.dataset.id));
+}
+
+/* ---------- business rules (same as the original Cloud Functions) ---------- */
+const THRESHOLDS=[100,300,700,1500,3100,6300,12700,25500], REWARDS=[100,200,400,800,1600,3200,6400,12800];
+const levelFor=xp=>THRESHOLDS.filter(t=>xp>=t).length;
+function validAmount(v){if(typeof v!=="number"||!isFinite(v)||v<=0||Math.abs(Math.round(v*100)-v*100)>1e-6)throw new Error("Amount must be greater than zero with up to 2 decimals.");return Math.round(v*100)/100}
+function log(type,details,amount){data.history.unshift({type,details,amount,actorEmail:currentUser,createdAt:new Date().toISOString()})}
+function createGiftCard(code,faceValue,note){
+  code=String(code).trim();if(code.length<3||code.length>50)throw new Error("Enter a valid card number.");
+  const value=validAmount(faceValue);
+  if(data.cards.some(c=>c.code.toLowerCase()===code.toLowerCase()))throw new Error("This gift card number already exists.");
+  data.cards.unshift({id:code,code,faceValue:value,balance:value,note:String(note||"").slice(0,120),status:"available",xpAwarded:false,createdAt:new Date().toISOString()});
+  log("gift_card_created","Created "+code,value);save();
+}
+function redeemGiftCard(id,raw){
+  const used=validAmount(raw),c=data.cards.find(x=>x.id===id);
+  if(!c)throw new Error("Gift card not found.");
+  if(c.status==="redeemed"||c.balance<=0)throw new Error("This card has already been fully redeemed.");
+  if(used>c.balance+1e-6)throw new Error("Redemption exceeds the remaining balance.");
+  const next=Math.round((c.balance-used)*100)/100,complete=next===0;let xpAdded=0;
+  if(complete&&!c.xpAwarded){
+    const s=data.settings;xpAdded=Number(c.faceValue);s.lifetimeXp=Number(s.lifetimeXp||0)+xpAdded;
+    s.claimedLevels=s.claimedLevels||[];
+    for(let l=1;l<=levelFor(s.lifetimeXp);l++)if(!s.claimedLevels.includes(l)){s.coins=Number(s.coins||0)+(REWARDS[l-1]||0);s.claimedLevels.push(l)}
+  }
+  c.balance=next;c.status=complete?"redeemed":"available";c.xpAwarded=complete?true:!!c.xpAwarded;
+  log("gift_card_redeemed",`${c.code}: redeemed $${used.toFixed(2)}${complete?`; completed, +${xpAdded} XP`:""}`,used);save();
+  return complete?`Card fully redeemed. Store earned ${xpAdded} XP.`:"Partial redemption saved.";
+}
+function purchaseCosmetic(id){
+  const sk=SKINS[id];if(!sk)throw new Error("This skin is not valid.");
+  if(data.skins.owned.includes(id))throw new Error("You already own this skin.");
+  if(Number(data.settings.coins||0)<sk.price)throw new Error("Not enough Coins.");
+  data.settings.coins-=sk.price;data.skins.owned.push(id);log("cosmetic_purchase",sk.name,-sk.price);save();
+}
+
+/* ---------- rendering (unchanged from the original) ---------- */
+function startData(){renderStats();renderCards();renderHistory();renderTiers()}
+function renderStats(){
+  const cards=data.cards,store=data.settings;
+  const available=cards.filter(c=>c.status!=="redeemed").reduce((a,c)=>a+Number(c.balance||0),0);
+  $("totalCards").textContent=cards.length;$("availableValue").textContent=money(available);
+  $("redeemedCards").textContent=cards.filter(c=>c.status==="redeemed").length;
+  $("outstandingValue").textContent=money(available);
+  const xp=Number(store.lifetimeXp||0),level=levelFor(xp),next=THRESHOLDS[level]||null,prev=[0].concat(THRESHOLDS)[level]||0;
+  $("vipLevel").textContent="VIP "+level;$("vipXp").textContent=xp+" XP";$("vipLevel2").textContent="VIP "+level;$("vipXp2").textContent=xp;
+  $("coinBalance").textContent=Number(store.coins||0);$("shopCoins").textContent=Number(store.coins||0)+" Coins";
+  $("claimedRewards").textContent=(store.claimedLevels||[]).length;
+  $("xpBar").style.width=next?Math.max(0,Math.min(100,(xp-prev)/(next-prev)*100))+"%":"100%";
+  $("nextTierText").textContent=next?`${next-xp} XP to VIP ${level+1}`:"All displayed milestones reached";
+}
+function renderTiers(){
+  const tiers=[["VIP 1",100,100],["VIP 2",300,200],["VIP 3",700,400],["VIP 4",1500,800],["VIP 5",3100,1600],["VIP 6",6300,3200]];
+  $("tierSummary").innerHTML=tiers.slice(0,4).map(t=>`<div class="tier"><b>${t[0]}</b><small>${t[1]} XP · ${t[2]} Coins</small></div>`).join("");
+  $("vipMilestones").innerHTML=tiers.map(t=>`<tr><td>${t[0]}</td><td>${t[1].toLocaleString()} XP</td><td>${t[2].toLocaleString()} Coins</td><td>${Number(data.settings.lifetimeXp||0)>=t[1]?"<span class='pill'>Reached</span>":"Pending"}</td></tr>`).join("");
+  renderShop();renderSkins();
+}
+function renderCards(){
+  const term=($("cardSearch").value||"").toLowerCase();
+  $("cardsBody").innerHTML=data.cards.filter(c=>(c.code+" "+(c.note||"")).toLowerCase().includes(term)).map(c=>`<tr><td>${esc(c.code)}</td><td>${esc(c.note||"—")}</td><td>${money(c.faceValue)}</td><td>${money(c.balance)}</td><td><span class="pill ${c.status==="redeemed"?"used":""}">${c.status==="redeemed"?"Redeemed":"Available"}</span></td><td>${c.status==="redeemed"?"—":`<button class="secondary redeem" data-id="${esc(c.id)}" data-bal="${c.balance}">Redeem</button>`}</td></tr>`).join("");
+  document.querySelectorAll(".redeem").forEach(b=>b.onclick=()=>{
+    openModal({title:"Redeem gift card",text:`Enter amount to redeem (remaining ${money(b.dataset.bal)})`,input:true,value:b.dataset.bal,okText:"Redeem",
+      onOk:v=>{const m=redeemGiftCard(b.dataset.id,Number(v));refresh();toast(m)}});
+  });
+}
+function renderHistory(){$("historyBody").innerHTML=data.history.map(h=>`<tr><td>${h.createdAt?new Date(h.createdAt).toLocaleString():"—"}</td><td>${esc(h.type||"")}</td><td>${esc(h.details||"")}</td><td>${h.amount==null?"—":esc(String(h.amount))}</td><td>${esc(h.actorEmail||"")}</td></tr>`).join("")}
+function refresh(){renderStats();renderCards();renderHistory();renderTiers()}
+function gotoPage(p){document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===p));document.querySelectorAll("main section").forEach(x=>x.classList.add("hidden"));$("page-"+p).classList.remove("hidden");renderTiers()}
+
+$("createCardBtn").onclick=()=>{
+  try{createGiftCard($("newCode").value,Number($("newAmount").value),$("newNote").value);
+    $("newCode").value="";$("newAmount").value="";$("newNote").value="";msg("cardMsg","Gift card created successfully.");refresh()}
+  catch(e){msg("cardMsg",e.message)}
+};
+$("cardSearch").oninput=renderCards;
+document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>gotoPage(b.dataset.page));
+
+/* ---------- clear all data ---------- */
+$("clearBtn").onclick=()=>openModal({title:"Clear all data?",danger:true,okText:"Yes, clear everything",
+  text:"This permanently deletes ALL gift cards, XP, coins, skins, history and accounts in this browser. The site will be like a brand-new account. This cannot be undone. Export a backup first if you might need it.",
+  onOk:()=>{try{localStorage.removeItem(KEY)}catch(e){}sessionStorage.removeItem("amings_user");
+    data=blank();currentUser=null;applySkin();$("email").value="";$("password").value="";gotoPage("dashboard");refresh();showAuth();
+    msg("authMsg","All data cleared. Create a new account to start fresh.");toast("All data cleared.")}});
+
+/* ---------- backup / restore ---------- */
+$("exportBtn").onclick=()=>{
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
+  a.download="amings-vip-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();URL.revokeObjectURL(a.href);
+};
+$("importBtn").onclick=()=>$("importFile").click();
+$("importFile").onchange=e=>{
+  const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{let d;try{d=JSON.parse(r.result);if(!d||!Array.isArray(d.users)||!Array.isArray(d.cards))throw 0}catch(x){toast("Invalid backup file.");return}
+    openModal({title:"Import backup",text:"Replace all current data with this backup?",okText:"Replace",onOk:()=>{
+      data=norm(d);save();applySkin();
+      if(!data.users.some(u=>u.email===currentUser)){currentUser=null;sessionStorage.removeItem("amings_user");showAuth()}else refresh();
+      toast("Backup imported.")}})};
+  r.readAsText(f);e.target.value="";
+};
+
+/* ---------- start ---------- */
+applySkin();
+if(currentUser&&data.users.some(u=>u.email===currentUser))showApp();else{currentUser=null;showAuth()}
+
+</script>
+</body></html>
