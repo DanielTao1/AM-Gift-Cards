@@ -47,6 +47,7 @@
     body[data-fx~="fog"]::after{content:"";position:fixed;inset:-20%;pointer-events:none;z-index:4;background:radial-gradient(ellipse at 20% 80%,rgba(180,255,220,.13),transparent 50%),radial-gradient(ellipse at 80% 70%,rgba(200,255,240,.10),transparent 55%);animation:fog 18s ease-in-out infinite alternate}
     @media (prefers-reduced-motion:reduce){#fx{display:none}body[data-fx] *{animation:none!important}}
     .modal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:grid;place-items:center;z-index:50;padding:16px}.box{width:100%;max-width:380px;margin:0}.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#211d15;border:1px solid var(--gold);color:var(--gold2);padding:12px 18px;border-radius:12px;z-index:60;max-width:90%;text-align:center}
+    .langbtn{position:fixed;top:10px;right:10px;z-index:45;width:40px;height:40px;padding:0;border-radius:50%;font-size:14px;font-weight:800;color:var(--gold2);border:1px solid var(--gold)}.top{padding-right:52px}.vipclick{cursor:pointer}.vgroup{margin:16px 0 8px;font-size:14px;color:var(--gold2)}.t2{border-color:#8fd0ff}.t2 b{color:#8fd0ff}.t3{border-color:#ff8fd0}.t3 b{color:#ff8fd0}
     @media(max-width:850px){.layout{grid-template-columns:1fr}.nav{position:static;display:flex;overflow:auto}.nav button{width:auto;white-space:nowrap}.grid{grid-template-columns:repeat(2,1fr)}.tiergrid{grid-template-columns:repeat(2,1fr)}.wrap{padding:15px}}
     @media(max-width:480px){.grid{grid-template-columns:1fr 1fr}.top{align-items:flex-start}.topright{flex-direction:column;align-items:end}.heading{align-items:flex-start;gap:10px;flex-direction:column}}
   </style>
@@ -86,19 +87,19 @@
           <div class="stat"><span>Redeemed Cards</span><strong id="redeemedCards">—</strong></div>
           <div class="stat"><span>Outstanding Value</span><strong id="outstandingValue">—</strong></div>
         </div>
-        <div class="panel"><h3>Store VIP Progress</h3><div class="row" style="justify-content:space-between"><div><small>Current level</small><h2 id="vipLevel" style="color:var(--gold2);margin:3px 0">VIP 0</h2></div><div style="text-align:right"><small>Total lifetime XP</small><h2 id="vipXp" style="margin:3px 0">0 XP</h2></div></div><div class="bar"><div id="xpBar"></div></div><small id="nextTierText">Next level: 100 XP</small></div>
-        <div class="panel"><h3>VIP Level Rules</h3><div class="tiergrid" id="tierSummary"></div></div>
+        <div class="panel vipclick" id="vipPanel"><h3>Store VIP Progress</h3><div class="row" style="justify-content:space-between"><div><small>Current level</small><h2 id="vipLevel" style="color:var(--gold2);margin:3px 0">VIP 0</h2></div><div style="text-align:right"><small>Total lifetime XP</small><h2 id="vipXp" style="margin:3px 0">0 XP</h2></div></div><div class="bar"><div id="xpBar"></div></div><small id="nextTierText">Next level: 100 XP</small><br><small>Tap to view all 30 VIP levels →</small></div>
+        <div class="panel"><h3>VIP Level Rules</h3><div id="tierSummary"></div></div>
       </section>
 
       <section id="page-cards" class="hidden">
         <div class="heading"><div><h2>Gift Card Management</h2><small>Create cards and securely redeem balances</small></div></div>
         <div class="panel">
           <h3>Create Gift Card</h3>
-          <div class="row"><div class="field"><label>Card number</label><input id="newCode" placeholder="AM-2026-0001"></div><div class="field"><label>Face value (USD)</label><input id="newAmount" type="number" min="1" step=".01" placeholder="100"></div><div class="field"><label>Customer / note (optional)</label><input id="newNote" placeholder="Customer name"></div><button id="createCardBtn">Add Card</button></div>
+          <div class="row"><div class="field"><label>Card number</label><input id="newCode" placeholder="AM-2026-0001"></div><div class="field"><label>Face value (USD)</label><input id="newAmount" type="number" min="1" step=".01" placeholder="100"></div><div class="field"><label>Customer / note (optional)</label><input id="newNote" placeholder="Customer name"></div><div class="field"><label>Phone (optional)</label><input id="newPhone" type="tel" placeholder="e.g. 412-555-0123"></div><button id="createCardBtn">Add Card</button></div>
           <div id="cardMsg" class="msg"></div>
         </div>
-        <div class="panel"><div class="row" style="justify-content:space-between"><h3>Gift Cards</h3><div style="min-width:220px"><input id="cardSearch" placeholder="Search card / customer"></div></div>
-          <div class="tablewrap"><table><thead><tr><th>Card Number</th><th>Customer / Note</th><th>Original</th><th>Balance</th><th>Status</th><th>Action</th></tr></thead><tbody id="cardsBody"></tbody></table></div>
+        <div class="panel"><div class="row" style="justify-content:space-between"><h3>Gift Cards</h3><div style="min-width:220px"><input id="cardSearch" placeholder="Search card / customer / phone"></div></div>
+          <div class="tablewrap"><table><thead><tr><th>Card Number</th><th>Customer / Note</th><th>Phone</th><th>Original</th><th>Balance</th><th>Status</th><th>Action</th></tr></thead><tbody id="cardsBody"></tbody></table></div>
         </div>
       </section>
 
@@ -109,7 +110,7 @@
       </section>
 
       <section id="page-shop" class="hidden">
-        <div class="heading"><div><h2>Coin Shop</h2><small>Cosmetic skins only · each skin can be bought once · Coins have no cash value</small></div></div>
+        <div class="heading"><div><h2>Coin Shop</h2><small>Cosmetic skins only · each skin can be bought once · prices rise with each skin · Coins have no cash value</small></div></div>
         <div class="panel"><h3>Store Coin Wallet</h3><strong id="shopCoins" style="font-size:30px;color:var(--gold2)">0 Coins</strong><p class="muted">Coins are internal website points. They cannot be exchanged for cash, refunds, gift card value, or services.</p></div>
         <div class="panel"><h3>Cosmetic Catalogue</h3><div id="shopItems"></div></div>
       </section>
@@ -129,6 +130,7 @@
   </div>
 </div>
 <div id="fx"></div>
+<button id="langBtn" class="langbtn secondary" title="Language / 语言">EN</button>
 <div id="modal" class="modal hidden"><div class="panel box"><h3 id="mTitle"></h3><p id="mText" class="muted"></p><input id="mInput" type="number" step=".01" min="0.01"><div class="row" style="margin-top:14px"><button id="mOk">Confirm</button><button id="mCancel" class="secondary">Cancel</button></div><div id="mMsg" class="msg"></div></div></div>
 <div id="toast" class="toast hidden"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -165,16 +167,33 @@ async function mutate(fn){
   throw new Error("Data was changed on another device. Please try again.");
 }
 const $=id=>document.getElementById(id), money=n=>"$"+Number(n||0).toFixed(2);
-function msg(id,t){$(id).textContent=t||""}
+function msg(id,x){$(id).textContent=x?t(x):""}
 function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 
 
+
+/* ---------- language (EN / 中文) ---------- */
+const ZH={"VIP & Gift Card Portal": "VIP 与礼品卡系统", "Welcome back": "欢迎回来", "Sign in with your email and password. One account works on every device and website address, and your data is saved in the cloud. First time? Enter an email and password, then press Create account.": "用邮箱和密码登录。同一个账号可在任何设备和网址使用，数据保存在云端。第一次使用？输入邮箱和密码，然后点“创建账号”。", "Email": "邮箱", "Password": "密码", "Sign in": "登录", "Create account": "创建账号", "Forgot password?": "忘记密码？", "At least 6 characters": "至少 6 位", "Gift Card · VIP · Rewards Management": "礼品卡 · VIP · 奖励管理", "Sign out": "退出登录", "Dashboard": "总览", "Gift Cards": "礼品卡", "VIP & Rewards": "VIP 与奖励", "Coin Shop": "金币商城", "Skins": "皮肤", "History": "历史记录", "Store-wide account overview": "全店账户总览", "Total Gift Cards": "礼品卡总数", "Available Balance": "可用余额", "Redeemed Cards": "已核销卡数", "Outstanding Value": "未核销总额", "Store VIP Progress": "店铺 VIP 进度", "Current level": "当前等级", "Total lifetime XP": "累计 XP", "Tap to view all 30 VIP levels →": "点击查看全部 30 个 VIP 等级 →", "VIP Level Rules": "VIP 等级规则", "Gift Card Management": "礼品卡管理", "Create cards and securely redeem balances": "创建礼品卡并核销余额", "Create Gift Card": "创建礼品卡", "Card number": "卡号", "Face value (USD)": "面值（美元）", "Customer / note (optional)": "客户 / 备注（可选）", "Phone (optional)": "电话（可选）", "Customer name": "客户姓名", "e.g. 412-555-0123": "例如 412-555-0123", "Add Card": "添加礼品卡", "Search card / customer / phone": "搜索卡号 / 客户 / 电话", "Card Number": "卡号", "Customer / Note": "客户 / 备注", "Phone": "电话", "Original": "面值", "Balance": "余额", "Status": "状态", "Action": "操作", "Shared store account · XP is issued only when a card is fully redeemed": "店铺共用账户 · 礼品卡全部核销后才会获得 XP", "Store VIP Account": "店铺 VIP 账户", "Current VIP": "当前 VIP", "Lifetime XP": "累计 XP", "Coin Balance": "金币余额", "Rewards Claimed": "已领取奖励", "VIP XP = completed gift card face value in USD. A card grants XP once only, after its remaining balance reaches $0. VIP rewards are credited once per level.": "VIP XP = 已全部核销礼品卡的面值（美元）。每张卡只会在余额归零后获得一次 XP。每个等级的奖励只发放一次。", "VIP Milestones": "VIP 里程碑", "Level": "等级", "Lifetime XP required": "所需累计 XP", "Coin reward": "金币奖励", "Cosmetic skins only · each skin can be bought once · prices rise with each skin · Coins have no cash value": "仅限外观皮肤 · 每个皮肤只能购买一次 · 越往后价格越高 · 金币没有现金价值", "Store Coin Wallet": "店铺金币钱包", "Coins are internal website points. They cannot be exchanged for cash, refunds, gift card value, or services.": "金币是网站内部积分，不能兑换现金、退款、礼品卡金额或服务。", "Cosmetic Catalogue": "皮肤目录", "Skin Manager": "皮肤管理", "Equip or unequip the skins you own · applies to the whole store": "装备或卸下你拥有的皮肤 · 对整个店铺生效", "Currently Equipped": "当前装备", "My Skins": "我的皮肤", "Transaction History": "交易记录", "Audit log · saved in the cloud": "操作记录 · 保存在云端", "Export backup": "导出备份", "Import backup": "导入备份", "Date": "时间", "Type": "类型", "Details": "详情", "Amount": "金额", "By": "操作人", "Danger Zone": "危险操作", "Delete all gift cards, XP, coins, skins and history from the cloud, on every device. Everything starts fresh like a new account (your login stays). This cannot be undone — export a backup first if you might need the data.": "从云端删除所有礼品卡、XP、金币、皮肤和历史记录（所有设备同步清除），一切像新账号一样重新开始（登录账号保留）。此操作无法撤销，如需保留数据请先导出备份。", "Clear all data": "清除所有数据", "Cancel": "取消", "Confirm": "确认", "Redeem": "核销", "Redeem gift card": "核销礼品卡", "Enter amount to redeem (remaining {0})": "输入核销金额（剩余 {0}）", "Purchase": "购买", "Owned": "已拥有", "Equip": "装备", "Equipped": "已装备", "Unequip": "卸下", "Default (Original)": "默认（原始）", "No effects": "无特效", "Available": "可用", "Redeemed": "已核销", "Reached": "已达成", "Pending": "未达成", "Coins": "金币", "Max level reached": "已达到最高等级", "{0} XP to {1}": "距离 {1} 还差 {0} XP", "You don't own any skins yet. Buy one in the Coin Shop.": "你还没有任何皮肤，请到金币商城购买。", "Purchase successful. Equip it in the Skins page.": "购买成功，请到“皮肤”页面装备。", "Setup needed: fill in SUPABASE_URL and SUPABASE_ANON_KEY at the top of index.html.": "需要设置：请在 index.html 开头填写 SUPABASE_URL 和 SUPABASE_ANON_KEY。", "Signing in…": "登录中…", "Enter a valid email.": "请输入有效的邮箱。", "Password must be at least 6 characters.": "密码至少 6 位。", "Creating account…": "正在创建账号…", "Account created. Check your email to confirm it, then sign in.": "账号已创建。请到邮箱确认后再登录。", "Enter your email first, then press Forgot password.": "请先输入邮箱，再点“忘记密码”。", "If this email is registered, a password reset link has been sent.": "如果该邮箱已注册，重置密码链接已发送。", "Set a new password": "设置新密码", "Enter a new password (at least 6 characters).": "请输入新密码（至少 6 位）。", "Save password": "保存密码", "Password updated.": "密码已更新。", "Could not load data: {0}": "无法加载数据：{0}", "Data was changed on another device. Please try again.": "数据已在另一台设备上被修改，请重试。", "Could not create your data row. Did you run setup.sql?": "无法创建数据行，请确认已运行 setup.sql。", "Invalid login credentials": "邮箱或密码错误", "User already registered": "该邮箱已注册，请直接登录", "Email not confirmed": "邮箱尚未确认", "email rate limit exceeded": "邮件发送次数过多，请稍后再试", "Invalid path specified in request URL": "请求网址路径无效，请检查 SUPABASE_URL", "Enter a valid card number.": "请输入有效的卡号。", "This gift card number already exists.": "该礼品卡号已存在。", "Gift card not found.": "找不到该礼品卡。", "This card has already been fully redeemed.": "这张卡已全部核销。", "Redemption exceeds the remaining balance.": "核销金额超过剩余余额。", "Amount must be greater than zero with up to 2 decimals.": "金额必须大于 0，最多两位小数。", "This skin is not valid.": "该皮肤无效。", "You already own this skin.": "你已拥有这个皮肤。", "Not enough Coins.": "金币不足。", "Enter a valid phone number.": "请输入有效的电话号码。", "Gift card created successfully.": "礼品卡创建成功。", "Card fully redeemed. Store earned {0} XP.": "礼品卡已全部核销，店铺获得 {0} XP。", "Partial redemption saved.": "部分核销已保存。", "Clear all data?": "确定清除所有数据？", "Yes, clear everything": "是，全部清除", "This permanently deletes ALL gift cards, XP, coins, skins and history from the cloud, on every device. Your login stays and you start fresh like a new account. This cannot be undone. Export a backup first if you might need it.": "这将永久删除云端所有礼品卡、XP、金币、皮肤和历史记录，所有设备同步清除。登录账号保留，一切像新账号一样重新开始。此操作无法撤销，如需保留请先导出备份。", "All data cleared. Starting fresh.": "数据已全部清除，重新开始。", "Invalid backup file.": "备份文件无效。", "Replace all current data with this backup?": "用这个备份替换当前所有数据？", "Replace": "替换", "Backup imported.": "备份已导入。", "Card created": "创建礼品卡", "Card redeemed": "核销礼品卡", "Skin purchased": "购买皮肤", "Created {0}": "创建 {0}", "{0}: redeemed ${1}": "{0}：核销 ${1}", "; completed, +{0} XP": "；已全部核销，+{0} XP", "Classic": "经典", "Cute": "可爱", "Dark": "暗黑", "Gold Button Skin": "金色按钮", "Emerald Number Theme": "翡翠主题", "Midnight UI Theme": "午夜星空", "Royal Gold Theme": "皇家金紫", "Sakura Blossom": "樱花飘落", "Bubble Tea Pink": "粉色奶茶", "Kitty Paws": "猫咪爪印", "Starry Candy": "星星糖果", "Blood Moon": "血月", "Gothic Bat Night": "哥特蝙蝠夜", "Neon Cyber Night": "霓虹赛博夜", "Haunted Mist": "鬼魅迷雾", "Shimmering gold buttons": "闪耀的金色按钮", "Emerald green with sparkling gems": "翡翠绿与闪烁宝石", "Deep blue night with twinkling stars": "深蓝夜空与闪烁星星", "Purple & gold, glowing panels, rising crowns": "紫金配色、发光面板、升起的皇冠", "Soft pink, round corners, falling petals": "柔和粉色、圆润边角、飘落花瓣", "Milk-tea colours with floating bubbles": "奶茶配色与漂浮泡泡", "Lavender dream with floating paws & kitties": "薰衣草梦境与漂浮的爪印和小猫", "Mint & candy sparkles with twinkling stars": "薄荷糖果色与闪烁星星", "Crimson glow, heartbeat logo, rising embers": "猩红光晕、心跳 Logo、升起的火星", "Violet night with bats flying across": "紫色夜空与飞过的蝙蝠", "Pulsing neon borders and glowing text": "脉动霓虹边框与发光文字", "Drifting fog and floating ghosts": "飘动的雾气与漂浮的幽灵"};
+let lang=(()=>{try{return localStorage.getItem("amings_lang")}catch(e){return null}})()||"zh";
+const t=(k,...a)=>{let r=(lang==="zh"&&ZH[k])||k;a.forEach((v,i)=>{r=r.split("{"+i+"}").join(v)});return r};
+const NOTR=new Set(["mTitle","mText","mMsg","mOk","toast","authMsg","cardMsg","userEmail","totalCards","availableValue","redeemedCards","outstandingValue","vipLevel","vipXp","vipLevel2","vipXp2","coinBalance","shopCoins","claimedRewards","nextTierText","equippedName","equippedHint","langBtn"]);
+function applyLang(){
+  document.documentElement.lang=lang==="zh"?"zh-CN":"en";
+  document.querySelectorAll("body *").forEach(e=>{
+    if(e.children.length||(e.id&&NOTR.has(e.id))||e.closest("#shopItems,#skinList,#cardsBody,#historyBody,#vipMilestones,#tierSummary"))return;
+    if(e.dataset.en===undefined)e.dataset.en=e.textContent;
+    if(e.dataset.en.trim())e.textContent=t(e.dataset.en);
+  });
+  document.querySelectorAll("[placeholder]").forEach(e=>{if(e.dataset.enph===undefined)e.dataset.enph=e.getAttribute("placeholder");e.setAttribute("placeholder",t(e.dataset.enph))});
+  $("langBtn").textContent=lang==="zh"?"EN":"中";
+}
+
 /* ---------- in-page dialogs (browsers may block alert/prompt) ---------- */
-function toast(t){const el=$("toast");el.textContent=t;el.classList.remove("hidden");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.add("hidden"),3500)}
+function toast(x){const el=$("toast");el.textContent=t(x);el.classList.remove("hidden");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.add("hidden"),3500)}
 function openModal({title,text,input,value,okText,onOk,danger,type}){
-  $("mTitle").textContent=title;$("mText").textContent=text||"";msg("mMsg","");
+  $("mTitle").textContent=t(title);$("mText").textContent=t(text||"");msg("mMsg","");
   const mi=$("mInput");mi.type=type||"number";mi.classList.toggle("hidden",!input);mi.value=value==null?"":value;
-  $("mOk").textContent=okText||"Confirm";$("mOk").className=danger?"danger":"";$("mOk").disabled=false;
+  $("mOk").textContent=t(okText||"Confirm");$("mOk").className=danger?"danger":"";$("mOk").disabled=false;
   $("modal").classList.remove("hidden");if(input)setTimeout(()=>{mi.focus();if(mi.select)mi.select()},50);
   $("mOk").onclick=async()=>{const b=$("mOk");b.disabled=true;try{await onOk(input?mi.value:null);$("modal").classList.add("hidden")}catch(e){msg("mMsg",e.message||String(e))}b.disabled=false};
   $("mCancel").onclick=()=>$("modal").classList.add("hidden");
@@ -184,7 +203,7 @@ function openModal({title,text,input,value,okText,onOk,danger,type}){
 /* ---------- auth (Supabase: one account works on every device) ---------- */
 function showAuth(){$("authView").classList.remove("hidden");$("appView").classList.add("hidden")}
 function showApp(){$("authView").classList.add("hidden");$("appView").classList.remove("hidden");$("userEmail").textContent=currentUser||"";startData()}
-async function enter(user){uid=user.id;currentUser=user.email;try{await pull();applySkin();msg("authMsg","");showApp()}catch(e){msg("authMsg","Could not load data: "+e.message)}}
+async function enter(user){uid=user.id;currentUser=user.email;try{await pull();applySkin();msg("authMsg","");showApp()}catch(e){msg("authMsg",t("Could not load data: {0}",e.message))}}
 function needCfg(){if(!sb){msg("authMsg","Setup needed: fill in SUPABASE_URL and SUPABASE_ANON_KEY at the top of index.html.");return true}return false}
 const creds=()=>[$("email").value.trim().toLowerCase(),$("password").value];
 $("loginBtn").onclick=async()=>{
@@ -220,27 +239,27 @@ const CUTE={"--r":"24px","--br":"999px"};
 const SKINS={
   gold:{name:"Gold Button Skin",tag:"Classic",price:50,desc:"Shimmering gold buttons",fx:"shine",
     vars:V("#f5c542","#ffe58a","#2e2410","#0a0a0a","#2f2612","#1d1a12","#5a4a1c","#b8891b","#211c10","#2b2b2b","#1a1204")},
-  emerald:{name:"Emerald Number Theme",tag:"Classic",price:100,desc:"Emerald green with sparkling gems",fx:"glow",p:["✦","◆","✧"],mode:"twinkle",n:16,pc:"#7dffc0",
+  emerald:{name:"Emerald Number Theme",tag:"Classic",price:200,desc:"Emerald green with sparkling gems",fx:"glow",p:["✦","◆","✧"],mode:"twinkle",n:16,pc:"#7dffc0",
     vars:V("#3ddc97","#a8f5cf","#0f2a1f","#050c09","#12281f","#101c17","#235c43","#1f8f5f","#0f1f18","#1f3a2e","#04150d")},
-  midnight:{name:"Midnight UI Theme",tag:"Classic",price:150,desc:"Deep blue night with twinkling stars",fx:"",p:["★","✧","✦"],mode:"twinkle",n:22,pc:"#c3d4ff",
+  midnight:{name:"Midnight UI Theme",tag:"Classic",price:550,desc:"Deep blue night with twinkling stars",fx:"",p:["★","✧","✦"],mode:"twinkle",n:22,pc:"#c3d4ff",
     vars:V("#7aa2ff","#c3d4ff","#10183a","#05070f","#141b3a","#0f1428","#2b3b7a","#3c56b8","#0e1430","#1f2850","#060b1f")},
-  royal:{name:"Royal Gold Theme",tag:"Classic",price:250,desc:"Purple & gold, glowing panels, rising crowns",fx:"glow shine",p:["👑","✨","💎"],mode:"rise",n:12,
+  royal:{name:"Royal Gold Theme",tag:"Classic",price:3800,desc:"Purple & gold, glowing panels, rising crowns",fx:"glow shine",p:["👑","✨","💎"],mode:"rise",n:12,
     vars:V("#ffd24d","#fff0b3","#3a1f4d","#0b0610","#2d1b3d","#1c1226","#6b4a8a","#c28a1b","#1d1226","#3d2a52","#241500")},
-  sakura:{name:"Sakura Blossom",tag:"Cute",price:120,desc:"Soft pink, round corners, falling petals",fx:"cute wiggle",p:["🌸","🌸","💮"],mode:"fall",n:18,
+  sakura:{name:"Sakura Blossom",tag:"Cute",price:100,desc:"Soft pink, round corners, falling petals",fx:"cute wiggle",p:["🌸","🌸","💮"],mode:"fall",n:18,
     vars:V("#ff8fb8","#ffd1e3","#4a1f35","#150a10","#3a1a2a","#27121c","#8a3f62","#d9588a","#2a1420","#4a2336","#3a0f22",CUTE)},
-  boba:{name:"Bubble Tea Pink",tag:"Cute",price:120,desc:"Milk-tea colours with floating bubbles",fx:"cute wiggle",p:["🧋","🫧","🤎"],mode:"rise",n:16,
+  boba:{name:"Bubble Tea Pink",tag:"Cute",price:350,desc:"Milk-tea colours with floating bubbles",fx:"cute wiggle",p:["🧋","🫧","🤎"],mode:"rise",n:16,
     vars:V("#e8b98f","#fbe3cc","#3b2a22","#120d0a","#33241c","#241a15","#7a5a45","#b9825a","#271c16","#42302a","#2a1608",CUTE)},
-  kitty:{name:"Kitty Paws",tag:"Cute",price:180,desc:"Lavender dream with floating paws & kitties",fx:"cute wiggle",p:["🐾","🐱","🎀"],mode:"float",n:14,
+  kitty:{name:"Kitty Paws",tag:"Cute",price:800,desc:"Lavender dream with floating paws & kitties",fx:"cute wiggle",p:["🐾","🐱","🎀"],mode:"float",n:14,
     vars:V("#b9a3ff","#e4dbff","#2c2250","#0c0a18","#261f45","#1a1530","#5c4aa8","#7b63e0","#181330","#2f2757","#1a1040",CUTE)},
-  candy:{name:"Starry Candy",tag:"Cute",price:200,desc:"Mint & candy sparkles with twinkling stars",fx:"cute glow",p:["⭐","🍭","🍬","✨"],mode:"twinkle",n:20,
+  candy:{name:"Starry Candy",tag:"Cute",price:1800,desc:"Mint & candy sparkles with twinkling stars",fx:"cute glow",p:["⭐","🍭","🍬","✨"],mode:"twinkle",n:20,
     vars:V("#6fe3d0","#c7fff3","#1d3a40","#07100f","#17323a","#10242a","#2f7a82","#38b6b0","#10252b","#244650","#04201d",CUTE)},
-  bloodmoon:{name:"Blood Moon",tag:"Dark",price:200,desc:"Crimson glow, heartbeat logo, rising embers",fx:"beat glow",p:["🔥","🩸","•"],mode:"rise",n:16,pc:"#ff5a4d",
+  bloodmoon:{name:"Blood Moon",tag:"Dark",price:1200,desc:"Crimson glow, heartbeat logo, rising embers",fx:"beat glow",p:["🔥","🩸","•"],mode:"rise",n:16,pc:"#ff5a4d",
     vars:V("#ff4d4d","#ffb3b3","#4a0a0a","#070303","#2a0d0d","#1a0b0b","#6b1e1e","#a31616","#1c0b0b","#3a1515","#1a0505")},
-  bat:{name:"Gothic Bat Night",tag:"Dark",price:220,desc:"Violet night with bats flying across",fx:"glow",p:["🦇","🦇","🌙"],mode:"fly",n:9,
+  bat:{name:"Gothic Bat Night",tag:"Dark",price:2600,desc:"Violet night with bats flying across",fx:"glow",p:["🦇","🦇","🌙"],mode:"fly",n:9,
     vars:V("#b36bff","#e0c2ff","#2a0f45","#08040d","#26123d","#170c24","#5b2d8f","#7d3bd1","#180c26","#33194d","#16062a")},
-  neon:{name:"Neon Cyber Night",tag:"Dark",price:260,desc:"Pulsing neon borders and glowing text",fx:"neon",p:["◆","✦","+"],mode:"twinkle",n:22,pc:"#ff4df0",
+  neon:{name:"Neon Cyber Night",tag:"Dark",price:5500,desc:"Pulsing neon borders and glowing text",fx:"neon",p:["◆","✦","+"],mode:"twinkle",n:22,pc:"#ff4df0",
     vars:V("#00f0ff","#ff4df0","#1a0033","#05010a","#15093a","#0b0620","#1d6fa8","#00b8d4","#0c0728","#2a1559","#001418")},
-  haunted:{name:"Haunted Mist",tag:"Dark",price:300,desc:"Drifting fog and floating ghosts",fx:"fog",p:["👻","💀","🕯️"],mode:"float",n:12,
+  haunted:{name:"Haunted Mist",tag:"Dark",price:8000,desc:"Drifting fog and floating ghosts",fx:"fog",p:["👻","💀","🕯️"],mode:"float",n:12,
     vars:V("#8fe3b4","#d5ffe8","#0f2a24","#050a09","#12302a","#0c1a17","#2c6b57","#3aa07a","#0b1c18","#1d3a33","#04180f")}
 };
 const VARKEYS=["--gold","--gold2","--glow","--bg0","--tint","--tierbg","--tierline","--bar1","--notice","--line","--btntxt","--r","--br","--panelbg"];
@@ -265,29 +284,32 @@ async function equipSkin(id){try{await mutate(()=>{data.skins.equipped=id||null}
 const swatch=sk=>`<span class="sw">${[sk.vars["--gold2"],sk.vars["--gold"],sk.vars["--glow"]].map(c=>`<i style="background:${c}"></i>`).join("")}</span>`;
 function renderShop(){
   const owned=data.skins.owned;
-  $("shopItems").innerHTML=["Classic","Cute","Dark"].map(tag=>`<h3 style="margin:16px 0 10px">${tag} skins</h3><div class="tiergrid">${Object.entries(SKINS).filter(([,s])=>s.tag===tag).map(([id,s])=>`<div class="tier"><b>${esc(s.name)}</b>${swatch(s)}<small>${s.price} Coins · ${esc(s.desc)}</small><p>${owned.includes(id)?"<span class='pill'>Owned</span>":`<button class="secondary buy" data-id="${id}">Purchase</button>`}</p></div>`).join("")}</div>`).join("");
+  $("shopItems").innerHTML=`<div class="tiergrid">${Object.entries(SKINS).sort((a,b)=>a[1].price-b[1].price).map(([id,s])=>`<div class="tier"><b>${esc(t(s.name))}</b>${swatch(s)}<small>${s.price.toLocaleString()} ${t("Coins")} · ${esc(t(s.tag))}</small><small>${esc(t(s.desc))}</small><p>${owned.includes(id)?`<span class='pill'>${t("Owned")}</span>`:`<button class="secondary buy" data-id="${id}">${t("Purchase")}</button>`}</p></div>`).join("")}</div>`;
   document.querySelectorAll(".buy").forEach(b=>b.onclick=async()=>{try{await mutate(()=>purchaseCosmetic(b.dataset.id));refresh();toast("Purchase successful. Equip it in the Skins page.")}catch(e){toast(e.message)}});
 }
 function renderSkins(){
   const eq=data.skins.equipped,owned=data.skins.owned.filter(id=>SKINS[id]);
-  $("equippedName").textContent=SKINS[eq]?SKINS[eq].name:"Default (Original)";
-  $("equippedHint").textContent=owned.length?"":"You don't own any skins yet. Buy one in the Coin Shop.";
-  const def=`<div class="tier"><b>Default (Original)</b><small>No effects</small><p>${SKINS[eq]?'<button class="secondary eq" data-id="">Equip</button>':"<span class='pill'>Equipped</span>"}</p></div>`;
-  $("skinList").innerHTML=def+owned.map(id=>{const s=SKINS[id];return `<div class="tier"><b>${esc(s.name)}</b>${swatch(s)}<small>${s.tag} · ${esc(s.desc)}</small><p>${eq===id?`<span class='pill'>Equipped</span> <button class="secondary eq" data-id="">Unequip</button>`:`<button class="secondary eq" data-id="${id}">Equip</button>`}</p></div>`}).join("");
+  $("equippedName").textContent=SKINS[eq]?t(SKINS[eq].name):t("Default (Original)");
+  $("equippedHint").textContent=owned.length?"":t("You don't own any skins yet. Buy one in the Coin Shop.");
+  const def=`<div class="tier"><b>${t("Default (Original)")}</b><small>${t("No effects")}</small><p>${SKINS[eq]?`<button class="secondary eq" data-id="">${t("Equip")}</button>`:`<span class='pill'>${t("Equipped")}</span>`}</p></div>`;
+  $("skinList").innerHTML=def+owned.map(id=>{const s=SKINS[id];return `<div class="tier"><b>${esc(t(s.name))}</b>${swatch(s)}<small>${esc(t(s.tag))} · ${esc(t(s.desc))}</small><p>${eq===id?`<span class='pill'>${t("Equipped")}</span> <button class="secondary eq" data-id="">${t("Unequip")}</button>`:`<button class="secondary eq" data-id="${id}">${t("Equip")}</button>`}</p></div>`}).join("");
   document.querySelectorAll(".eq").forEach(b=>b.onclick=()=>equipSkin(b.dataset.id));
 }
 
 /* ---------- business rules (same as the original Cloud Functions) ---------- */
-const THRESHOLDS=[100,300,700,1500,3100,6300,12700,25500], REWARDS=[100,200,400,800,1600,3200,6400,12800];
+const THRESHOLDS=[100,250,450,700,1000,1400,1900,2500,3200,4000,5000,6200,7600,9200,11000,13000,15300,17900,20800,24000,28000,32500,37500,43000,49000,55500,62500,70000,78000,87000];
+const REWARDS=[100,150,200,250,300,400,500,600,750,1000,1200,1400,1600,1800,2000,2300,2600,3000,3500,4000,4500,5000,5500,6000,7000,8000,9000,10000,12000,15000];
+const lvName=n=>n<=0?"VIP 0":n<=10?"VIP "+n:n<=20?"SVIP "+(n-10):"SSVIP "+(n-20);
 const levelFor=xp=>THRESHOLDS.filter(t=>xp>=t).length;
 function validAmount(v){if(typeof v!=="number"||!isFinite(v)||v<=0||Math.abs(Math.round(v*100)-v*100)>1e-6)throw new Error("Amount must be greater than zero with up to 2 decimals.");return Math.round(v*100)/100}
-function log(type,details,amount){data.history.unshift({type,details,amount,actorEmail:currentUser,createdAt:new Date().toISOString()})}
-function createGiftCard(code,faceValue,note){
+function log(type,details,amount,p){data.history.unshift({type,details,amount,p,actorEmail:currentUser,createdAt:new Date().toISOString()})}
+function createGiftCard(code,faceValue,note,phone){
+  phone=String(phone||"").trim();if(phone&&!/^[0-9+()\-.\s]{5,20}$/.test(phone))throw new Error("Enter a valid phone number.");
   code=String(code).trim();if(code.length<3||code.length>50)throw new Error("Enter a valid card number.");
   const value=validAmount(faceValue);
   if(data.cards.some(c=>c.code.toLowerCase()===code.toLowerCase()))throw new Error("This gift card number already exists.");
-  data.cards.unshift({id:code,code,faceValue:value,balance:value,note:String(note||"").slice(0,120),status:"available",xpAwarded:false,createdAt:new Date().toISOString()});
-  log("gift_card_created","Created "+code,value);
+  data.cards.unshift({id:code,code,faceValue:value,balance:value,note:String(note||"").slice(0,120),phone,status:"available",xpAwarded:false,createdAt:new Date().toISOString()});
+  log("gift_card_created","Created "+code,value,{code});
 }
 function redeemGiftCard(id,raw){
   const used=validAmount(raw),c=data.cards.find(x=>x.id===id);
@@ -301,53 +323,58 @@ function redeemGiftCard(id,raw){
     for(let l=1;l<=levelFor(s.lifetimeXp);l++)if(!s.claimedLevels.includes(l)){s.coins=Number(s.coins||0)+(REWARDS[l-1]||0);s.claimedLevels.push(l)}
   }
   c.balance=next;c.status=complete?"redeemed":"available";c.xpAwarded=complete?true:!!c.xpAwarded;
-  log("gift_card_redeemed",`${c.code}: redeemed $${used.toFixed(2)}${complete?`; completed, +${xpAdded} XP`:""}`,used);
-  return complete?`Card fully redeemed. Store earned ${xpAdded} XP.`:"Partial redemption saved.";
+  log("gift_card_redeemed",`${c.code}: redeemed $${used.toFixed(2)}`,used,{code:c.code,used,xp:complete?xpAdded:0});
+  return complete?t("Card fully redeemed. Store earned {0} XP.",xpAdded):t("Partial redemption saved.");
 }
 function purchaseCosmetic(id){
   const sk=SKINS[id];if(!sk)throw new Error("This skin is not valid.");
   if(data.skins.owned.includes(id))throw new Error("You already own this skin.");
   if(Number(data.settings.coins||0)<sk.price)throw new Error("Not enough Coins.");
-  data.settings.coins-=sk.price;data.skins.owned.push(id);log("cosmetic_purchase",sk.name,-sk.price);
+  data.settings.coins-=sk.price;data.skins.owned.push(id);log("cosmetic_purchase",sk.name,-sk.price,{id});
 }
 
-/* ---------- rendering (unchanged from the original) ---------- */
+/* ---------- rendering ---------- */
 function startData(){renderStats();renderCards();renderHistory();renderTiers()}
 function renderStats(){
   const cards=data.cards,store=data.settings;
   const available=cards.filter(c=>c.status!=="redeemed").reduce((a,c)=>a+Number(c.balance||0),0);
   $("totalCards").textContent=cards.length;$("availableValue").textContent=money(available);
-  $("redeemedCards").textContent=cards.filter(c=>c.status==="redeemed").length;
-  $("outstandingValue").textContent=money(available);
-  const xp=Number(store.lifetimeXp||0),level=levelFor(xp),next=THRESHOLDS[level]||null,prev=[0].concat(THRESHOLDS)[level]||0;
-  $("vipLevel").textContent="VIP "+level;$("vipXp").textContent=xp+" XP";$("vipLevel2").textContent="VIP "+level;$("vipXp2").textContent=xp;
-  $("coinBalance").textContent=Number(store.coins||0);$("shopCoins").textContent=Number(store.coins||0)+" Coins";
+  $("redeemedCards").textContent=cards.filter(c=>c.status==="redeemed").length;$("outstandingValue").textContent=money(available);
+  const xp=Number(store.lifetimeXp||0),level=levelFor(xp),next=THRESHOLDS[level]||null,prev=[0].concat(THRESHOLDS)[level]||0,nm=lvName(level),coins=Number(store.coins||0);
+  $("vipLevel").textContent=nm;$("vipXp").textContent=xp+" XP";$("vipLevel2").textContent=nm;$("vipXp2").textContent=xp;
+  $("coinBalance").textContent=coins;$("shopCoins").textContent=coins+" "+t("Coins");
   $("claimedRewards").textContent=(store.claimedLevels||[]).length;
   $("xpBar").style.width=next?Math.max(0,Math.min(100,(xp-prev)/(next-prev)*100))+"%":"100%";
-  $("nextTierText").textContent=next?`${next-xp} XP to VIP ${level+1}`:"All displayed milestones reached";
+  $("nextTierText").textContent=next?t("{0} XP to {1}",next-xp,lvName(level+1)):t("Max level reached");
 }
 function renderTiers(){
-  const tiers=[["VIP 1",100,100],["VIP 2",300,200],["VIP 3",700,400],["VIP 4",1500,800],["VIP 5",3100,1600],["VIP 6",6300,3200]];
-  $("tierSummary").innerHTML=tiers.slice(0,4).map(t=>`<div class="tier"><b>${t[0]}</b><small>${t[1]} XP · ${t[2]} Coins</small></div>`).join("");
-  $("vipMilestones").innerHTML=tiers.map(t=>`<tr><td>${t[0]}</td><td>${t[1].toLocaleString()} XP</td><td>${t[2].toLocaleString()} Coins</td><td>${Number(data.settings.lifetimeXp||0)>=t[1]?"<span class='pill'>Reached</span>":"Pending"}</td></tr>`).join("");
+  const xp=Number(data.settings.lifetimeXp||0),G=[["VIP 1–10",0],["SVIP 1–10",10],["SSVIP 1–10",20]],co=t("Coins");
+  $("tierSummary").innerHTML=G.map(([h,o])=>`<h3 class="vgroup">${h}</h3><div class="tablewrap"><table><thead><tr><th>${t("Level")}</th><th>${t("Lifetime XP required")}</th><th>${t("Coin reward")}</th></tr></thead><tbody>${THRESHOLDS.slice(o,o+10).map((x,i)=>`<tr${xp>=x?' style="color:var(--gold2)"':""}><td>${lvName(o+i+1)}</td><td>${x.toLocaleString()} XP</td><td>${REWARDS[o+i].toLocaleString()} ${co}</td></tr>`).join("")}</tbody></table></div>`).join("");
+  $("vipMilestones").innerHTML=THRESHOLDS.map((x,i)=>`<tr><td>${lvName(i+1)}</td><td>${x.toLocaleString()} XP</td><td>${REWARDS[i].toLocaleString()} ${co}</td><td>${xp>=x?`<span class='pill'>${t("Reached")}</span>`:t("Pending")}</td></tr>`).join("");
   renderShop();renderSkins();
 }
 function renderCards(){
-  const term=($("cardSearch").value||"").toLowerCase();
-  $("cardsBody").innerHTML=data.cards.filter(c=>(c.code+" "+(c.note||"")).toLowerCase().includes(term)).map(c=>`<tr><td>${esc(c.code)}</td><td>${esc(c.note||"—")}</td><td>${money(c.faceValue)}</td><td>${money(c.balance)}</td><td><span class="pill ${c.status==="redeemed"?"used":""}">${c.status==="redeemed"?"Redeemed":"Available"}</span></td><td>${c.status==="redeemed"?"—":`<button class="secondary redeem" data-id="${esc(c.id)}" data-bal="${c.balance}">Redeem</button>`}</td></tr>`).join("");
+  const q=($("cardSearch").value||"").toLowerCase();
+  $("cardsBody").innerHTML=data.cards.filter(c=>(c.code+" "+(c.note||"")+" "+(c.phone||"")).toLowerCase().includes(q)).map(c=>`<tr><td>${esc(c.code)}</td><td>${esc(c.note||"—")}</td><td>${esc(c.phone||"—")}</td><td>${money(c.faceValue)}</td><td>${money(c.balance)}</td><td><span class="pill ${c.status==="redeemed"?"used":""}">${t(c.status==="redeemed"?"Redeemed":"Available")}</span></td><td>${c.status==="redeemed"?"—":`<button class="secondary redeem" data-id="${esc(c.id)}" data-bal="${c.balance}">${t("Redeem")}</button>`}</td></tr>`).join("");
   document.querySelectorAll(".redeem").forEach(b=>b.onclick=()=>{
-    openModal({title:"Redeem gift card",text:`Enter amount to redeem (remaining ${money(b.dataset.bal)})`,input:true,value:b.dataset.bal,okText:"Redeem",
+    openModal({title:"Redeem gift card",text:t("Enter amount to redeem (remaining {0})",money(b.dataset.bal)),input:true,value:b.dataset.bal,okText:"Redeem",
       onOk:async v=>{const m=await mutate(()=>redeemGiftCard(b.dataset.id,Number(v)));refresh();toast(m)}});
   });
 }
-function renderHistory(){$("historyBody").innerHTML=data.history.map(h=>`<tr><td>${h.createdAt?new Date(h.createdAt).toLocaleString():"—"}</td><td>${esc(h.type||"")}</td><td>${esc(h.details||"")}</td><td>${h.amount==null?"—":esc(String(h.amount))}</td><td>${esc(h.actorEmail||"")}</td></tr>`).join("")}
+const HT={gift_card_created:"Card created",gift_card_redeemed:"Card redeemed",cosmetic_purchase:"Skin purchased"};
+function histText(h){const p=h.p;if(!p)return h.details||"";
+  if(h.type==="gift_card_created")return t("Created {0}",p.code);
+  if(h.type==="gift_card_redeemed")return t("{0}: redeemed ${1}",p.code,Number(p.used).toFixed(2))+(p.xp?t("; completed, +{0} XP",p.xp):"");
+  if(h.type==="cosmetic_purchase"&&SKINS[p.id])return t(SKINS[p.id].name);
+  return h.details||""}
+function renderHistory(){$("historyBody").innerHTML=data.history.map(h=>`<tr><td>${h.createdAt?new Date(h.createdAt).toLocaleString(lang==="zh"?"zh-CN":"en-US"):"—"}</td><td>${esc(t(HT[h.type]||h.type||""))}</td><td>${esc(histText(h))}</td><td>${h.amount==null?"—":esc(String(h.amount))}</td><td>${esc(h.actorEmail||"")}</td></tr>`).join("")}
 function refresh(){renderStats();renderCards();renderHistory();renderTiers()}
 function gotoPage(p){document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===p));document.querySelectorAll("main section").forEach(x=>x.classList.add("hidden"));$("page-"+p).classList.remove("hidden");renderTiers()}
 
 $("createCardBtn").onclick=async()=>{
-  try{const code=$("newCode").value,amt=Number($("newAmount").value),note=$("newNote").value;
-    await mutate(()=>createGiftCard(code,amt,note));
-    $("newCode").value="";$("newAmount").value="";$("newNote").value="";msg("cardMsg","Gift card created successfully.");refresh()}
+  try{const code=$("newCode").value,amt=Number($("newAmount").value),note=$("newNote").value,ph=$("newPhone").value;
+    await mutate(()=>createGiftCard(code,amt,note,ph));
+    $("newCode").value="";$("newAmount").value="";$("newNote").value="";$("newPhone").value="";msg("cardMsg","Gift card created successfully.");refresh()}
   catch(e){msg("cardMsg",e.message)}
 };
 $("cardSearch").oninput=renderCards;
@@ -373,6 +400,9 @@ $("importFile").onchange=e=>{
 };
 
 /* ---------- start ---------- */
+$("langBtn").onclick=()=>{lang=lang==="zh"?"en":"zh";try{localStorage.setItem("amings_lang",lang)}catch(e){}applyLang();if(!$("appView").classList.contains("hidden"))refresh()};
+$("vipPanel").onclick=()=>gotoPage("vip");
+applyLang();
 applySkin();showAuth();
 (async()=>{
   if(!sb){needCfg();return}
