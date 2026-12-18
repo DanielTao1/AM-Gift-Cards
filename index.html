@@ -55,7 +55,7 @@
 <div id="authView" class="auth panel">
   <div class="brand"><div class="mark">A</div><div><h1>AMING'S MASSAGE</h1><small>VIP & Gift Card Portal</small></div></div>
   <h2 style="margin-top:28px">Welcome back</h2>
-  <p class="muted">Sign in with your email and password. First time? Enter an email and password, then press Create account (this first account becomes the admin).</p>
+  <p class="muted">Sign in with your email and password. One account works on every device and website address, and your data is saved in the cloud. First time? Enter an email and password, then press Create account.</p>
   <label>Email</label><input id="email" type="email" autocomplete="username" placeholder="name@example.com">
   <label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="At least 6 characters">
   <div class="row" style="margin-top:16px"><button id="loginBtn">Sign in</button><button id="registerBtn" class="secondary">Create account</button></div>
@@ -121,9 +121,9 @@
       </section>
 
       <section id="page-history" class="hidden">
-        <div class="heading"><div><h2>Transaction History</h2><small>Audit log · saved in this browser</small></div><div class="row"><button id="exportBtn" class="secondary">Export backup</button><button id="importBtn" class="secondary">Import backup</button><input id="importFile" type="file" accept="application/json" class="hidden"></div></div>
+        <div class="heading"><div><h2>Transaction History</h2><small>Audit log · saved in the cloud</small></div><div class="row"><button id="exportBtn" class="secondary">Export backup</button><button id="importBtn" class="secondary">Import backup</button><input id="importFile" type="file" accept="application/json" class="hidden"></div></div>
         <div class="panel"><div class="tablewrap"><table><thead><tr><th>Date</th><th>Type</th><th>Details</th><th>Amount</th><th>By</th></tr></thead><tbody id="historyBody"></tbody></table></div></div>
-        <div class="panel"><h3>Danger Zone</h3><p class="muted">Delete everything saved in this browser (gift cards, XP, coins, skins, history and accounts). The site goes back to a brand-new start. This cannot be undone — export a backup first if you might need the data.</p><button id="clearBtn" class="danger">Clear all data</button></div>
+        <div class="panel"><h3>Danger Zone</h3><p class="muted">Delete all gift cards, XP, coins, skins and history from the cloud, on every device. Everything starts fresh like a new account (your login stays). This cannot be undone — export a backup first if you might need the data.</p><button id="clearBtn" class="danger">Clear all data</button></div>
       </section>
     </main>
   </div>
@@ -131,14 +131,39 @@
 <div id="fx"></div>
 <div id="modal" class="modal hidden"><div class="panel box"><h3 id="mTitle"></h3><p id="mText" class="muted"></p><input id="mInput" type="number" step=".01" min="0.01"><div class="row" style="margin-top:14px"><button id="mOk">Confirm</button><button id="mCancel" class="secondary">Cancel</button></div><div id="mMsg" class="msg"></div></div></div>
 <div id="toast" class="toast hidden"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
+// ===== Fill in these two values from Supabase (Project Settings → API). Both are public by design. =====
+const SUPABASE_URL="https://wzwcitycwbtsgfxtiqxq.supabase.co/rest/v1/";
+const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind6d2NpdHljd2J0c2dmeHRpcXhxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1NTIyNjUsImV4cCI6MjExMzEyODI2NX0.V7EdX8L8mRBogyvaG2DGadQDyT5ntoEYIh2ZILyK8Vc";
+// =====================================================================================================
 
-const KEY="amings_vip_v1";
-const blank=()=>({users:[],cards:[],settings:{lifetimeXp:0,coins:0,claimedLevels:[]},history:[],skins:{owned:[],equipped:null}});
-function norm(d){d=Object.assign(blank(),d);d.skins=Object.assign({owned:[],equipped:null},d.skins);if(!Array.isArray(d.skins.owned))d.skins.owned=[];return d}
-let data=load(), currentUser=sessionStorage.getItem("amings_user");
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY));return d&&Array.isArray(d.users)?norm(d):blank()}catch(e){return blank()}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){toast("Could not save data in this browser: "+e.message)}}
+const blank=()=>({cards:[],settings:{lifetimeXp:0,coins:0,claimedLevels:[]},history:[],skins:{owned:[],equipped:null}});
+function norm(d){d=Object.assign(blank(),d);delete d.users;d.skins=Object.assign({owned:[],equipped:null},d.skins);if(!Array.isArray(d.skins.owned))d.skins.owned=[];return d}
+let data=blank(),currentUser=null,uid=null,ver=0;
+const sb=(window.supabase&&SUPABASE_URL.startsWith("https://"))?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
+/* load the latest cloud copy */
+async function pull(){
+  let r=await sb.from("vip_data").select("data,version").eq("user_id",uid).maybeSingle();
+  if(r.error)throw new Error(r.error.message);
+  if(!r.data){
+    await sb.from("vip_data").insert({user_id:uid,data:blank(),version:1});
+    r=await sb.from("vip_data").select("data,version").eq("user_id",uid).maybeSingle();
+    if(r.error||!r.data)throw new Error(r.error?r.error.message:"Could not create your data row. Did you run setup.sql?");
+  }
+  data=norm(r.data.data);ver=r.data.version;
+}
+/* fetch latest -> apply change -> save only if nobody else saved in between (retry if they did) */
+async function mutate(fn){
+  for(let i=0;i<3;i++){
+    await pull();
+    const out=fn();
+    const r=await sb.from("vip_data").update({data:data,version:ver+1,updated_at:new Date().toISOString()}).eq("user_id",uid).eq("version",ver).select("version");
+    if(r.error)throw new Error(r.error.message);
+    if(r.data&&r.data.length){ver=r.data[0].version;return out}
+  }
+  throw new Error("Data was changed on another device. Please try again.");
+}
 const $=id=>document.getElementById(id), money=n=>"$"+Number(n||0).toFixed(2);
 function msg(id,t){$(id).textContent=t||""}
 function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -146,39 +171,47 @@ function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;",
 
 /* ---------- in-page dialogs (browsers may block alert/prompt) ---------- */
 function toast(t){const el=$("toast");el.textContent=t;el.classList.remove("hidden");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.add("hidden"),3500)}
-function openModal({title,text,input,value,okText,onOk,danger}){
+function openModal({title,text,input,value,okText,onOk,danger,type}){
   $("mTitle").textContent=title;$("mText").textContent=text||"";msg("mMsg","");
-  $("mInput").classList.toggle("hidden",!input);$("mInput").value=value==null?"":value;$("mOk").textContent=okText||"Confirm";$("mOk").className=danger?"danger":"";
-  $("modal").classList.remove("hidden");if(input)setTimeout(()=>{$("mInput").focus();$("mInput").select()},50);
-  $("mOk").onclick=()=>{try{onOk(input?$("mInput").value:null);$("modal").classList.add("hidden")}catch(e){msg("mMsg",e.message)}};
+  const mi=$("mInput");mi.type=type||"number";mi.classList.toggle("hidden",!input);mi.value=value==null?"":value;
+  $("mOk").textContent=okText||"Confirm";$("mOk").className=danger?"danger":"";$("mOk").disabled=false;
+  $("modal").classList.remove("hidden");if(input)setTimeout(()=>{mi.focus();if(mi.select)mi.select()},50);
+  $("mOk").onclick=async()=>{const b=$("mOk");b.disabled=true;try{await onOk(input?mi.value:null);$("modal").classList.add("hidden")}catch(e){msg("mMsg",e.message||String(e))}b.disabled=false};
   $("mCancel").onclick=()=>$("modal").classList.add("hidden");
-  $("mInput").onkeydown=e=>{if(e.key==="Enter")$("mOk").click()};
+  mi.onkeydown=e=>{if(e.key==="Enter")$("mOk").click()};
 }
 
-/* ---------- auth (passwords stored only as salted SHA-256 hashes) ---------- */
-async function sha(s){
-  if(window.crypto&&crypto.subtle){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
-  let h=5381;for(const ch of s)h=((h<<5)+h+ch.charCodeAt(0))|0;return "f"+h;
-}
-function newSalt(){const a=new Uint8Array(12);(window.crypto||{getRandomValues:x=>x.map(()=>Math.random()*256)}).getRandomValues(a);return [...a].map(x=>x.toString(16).padStart(2,"0")).join("")}
+/* ---------- auth (Supabase: one account works on every device) ---------- */
 function showAuth(){$("authView").classList.remove("hidden");$("appView").classList.add("hidden")}
 function showApp(){$("authView").classList.add("hidden");$("appView").classList.remove("hidden");$("userEmail").textContent=currentUser||"";startData()}
+async function enter(user){uid=user.id;currentUser=user.email;try{await pull();applySkin();msg("authMsg","");showApp()}catch(e){msg("authMsg","Could not load data: "+e.message)}}
+function needCfg(){if(!sb){msg("authMsg","Setup needed: fill in SUPABASE_URL and SUPABASE_ANON_KEY at the top of index.html.");return true}return false}
+const creds=()=>[$("email").value.trim().toLowerCase(),$("password").value];
 $("loginBtn").onclick=async()=>{
-  const email=$("email").value.trim().toLowerCase(),pw=$("password").value;
-  const u=data.users.find(x=>x.email===email);
-  if(!u||await sha(u.salt+pw)!==u.hash){msg("authMsg","Wrong email or password.");return}
-  currentUser=email;sessionStorage.setItem("amings_user",email);$("password").value="";msg("authMsg","");showApp();
+  if(needCfg())return;const [email,password]=creds();msg("authMsg","Signing in…");
+  const r=await sb.auth.signInWithPassword({email,password});
+  if(r.error){msg("authMsg",r.error.message);return}
+  $("password").value="";await enter(r.data.user);
 };
 $("registerBtn").onclick=async()=>{
-  const email=$("email").value.trim().toLowerCase(),pw=$("password").value;
-  if(data.users.length>0){msg("authMsg","An account already exists. Please sign in.");return}
+  if(needCfg())return;const [email,password]=creds();
   if(!/^\S+@\S+\.\S+$/.test(email)){msg("authMsg","Enter a valid email.");return}
-  if(pw.length<6){msg("authMsg","Password must be at least 6 characters.");return}
-  const salt=newSalt();data.users.push({email,salt,hash:await sha(salt+pw),role:"admin"});save();
-  currentUser=email;sessionStorage.setItem("amings_user",email);$("password").value="";msg("authMsg","");showApp();
+  if(password.length<6){msg("authMsg","Password must be at least 6 characters.");return}
+  msg("authMsg","Creating account…");
+  const r=await sb.auth.signUp({email,password});
+  if(r.error){msg("authMsg",r.error.message);return}
+  if(!r.data.session){msg("authMsg","Account created. Check your email to confirm it, then sign in.");return}
+  $("password").value="";await enter(r.data.user);
 };
-$("resetBtn").onclick=()=>msg("authMsg","Email reset is not available in this version. Data and password live only in this browser; if you forget the password, restore from an exported backup after clearing this site's data.");
-$("logoutBtn").onclick=()=>{currentUser=null;sessionStorage.removeItem("amings_user");showAuth()};
+$("resetBtn").onclick=async()=>{
+  if(needCfg())return;const [email]=creds();
+  if(!email){msg("authMsg","Enter your email first, then press Forgot password.");return}
+  const r=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+  msg("authMsg",r.error?r.error.message:"If this email is registered, a password reset link has been sent.");
+};
+$("logoutBtn").onclick=async()=>{if(sb)await sb.auth.signOut();currentUser=null;uid=null;data=blank();applySkin();showAuth()};
+if(sb)sb.auth.onAuthStateChange(ev=>{if(ev==="PASSWORD_RECOVERY")setTimeout(()=>openModal({title:"Set a new password",text:"Enter a new password (at least 6 characters).",input:true,type:"password",value:"",okText:"Save password",
+  onOk:async v=>{if(!v||v.length<6)throw new Error("Password must be at least 6 characters.");const r=await sb.auth.updateUser({password:v});if(r.error)throw r.error;toast("Password updated.")}}),0)});
 
 
 /* ---------- skins ---------- */
@@ -189,25 +222,25 @@ const SKINS={
     vars:V("#f5c542","#ffe58a","#2e2410","#0a0a0a","#2f2612","#1d1a12","#5a4a1c","#b8891b","#211c10","#2b2b2b","#1a1204")},
   emerald:{name:"Emerald Number Theme",tag:"Classic",price:100,desc:"Emerald green with sparkling gems",fx:"glow",p:["✦","◆","✧"],mode:"twinkle",n:16,pc:"#7dffc0",
     vars:V("#3ddc97","#a8f5cf","#0f2a1f","#050c09","#12281f","#101c17","#235c43","#1f8f5f","#0f1f18","#1f3a2e","#04150d")},
-  midnight:{name:"Midnight UI Theme",tag:"Classic",price:250,desc:"Deep blue night with twinkling stars",fx:"",p:["★","✧","✦"],mode:"twinkle",n:22,pc:"#c3d4ff",
+  midnight:{name:"Midnight UI Theme",tag:"Classic",price:150,desc:"Deep blue night with twinkling stars",fx:"",p:["★","✧","✦"],mode:"twinkle",n:22,pc:"#c3d4ff",
     vars:V("#7aa2ff","#c3d4ff","#10183a","#05070f","#141b3a","#0f1428","#2b3b7a","#3c56b8","#0e1430","#1f2850","#060b1f")},
-  royal:{name:"Royal Gold Theme",tag:"Classic",price:500,desc:"Purple & gold, glowing panels, rising crowns",fx:"glow shine",p:["👑","✨","💎"],mode:"rise",n:12,
+  royal:{name:"Royal Gold Theme",tag:"Classic",price:250,desc:"Purple & gold, glowing panels, rising crowns",fx:"glow shine",p:["👑","✨","💎"],mode:"rise",n:12,
     vars:V("#ffd24d","#fff0b3","#3a1f4d","#0b0610","#2d1b3d","#1c1226","#6b4a8a","#c28a1b","#1d1226","#3d2a52","#241500")},
-  sakura:{name:"Sakura Blossom",tag:"Cute",price:800,desc:"Soft pink, round corners, falling petals",fx:"cute wiggle",p:["🌸","🌸","💮"],mode:"fall",n:18,
+  sakura:{name:"Sakura Blossom",tag:"Cute",price:120,desc:"Soft pink, round corners, falling petals",fx:"cute wiggle",p:["🌸","🌸","💮"],mode:"fall",n:18,
     vars:V("#ff8fb8","#ffd1e3","#4a1f35","#150a10","#3a1a2a","#27121c","#8a3f62","#d9588a","#2a1420","#4a2336","#3a0f22",CUTE)},
-  boba:{name:"Bubble Tea Pink",tag:"Cute",price:1500,desc:"Milk-tea colours with floating bubbles",fx:"cute wiggle",p:["🧋","🫧","🤎"],mode:"rise",n:16,
+  boba:{name:"Bubble Tea Pink",tag:"Cute",price:120,desc:"Milk-tea colours with floating bubbles",fx:"cute wiggle",p:["🧋","🫧","🤎"],mode:"rise",n:16,
     vars:V("#e8b98f","#fbe3cc","#3b2a22","#120d0a","#33241c","#241a15","#7a5a45","#b9825a","#271c16","#42302a","#2a1608",CUTE)},
-  kitty:{name:"Kitty Paws",tag:"Cute",price:2000,desc:"Lavender dream with floating paws & kitties",fx:"cute wiggle",p:["🐾","🐱","🎀"],mode:"float",n:14,
+  kitty:{name:"Kitty Paws",tag:"Cute",price:180,desc:"Lavender dream with floating paws & kitties",fx:"cute wiggle",p:["🐾","🐱","🎀"],mode:"float",n:14,
     vars:V("#b9a3ff","#e4dbff","#2c2250","#0c0a18","#261f45","#1a1530","#5c4aa8","#7b63e0","#181330","#2f2757","#1a1040",CUTE)},
-  candy:{name:"Starry Candy",tag:"Cute",price:2500,desc:"Mint & candy sparkles with twinkling stars",fx:"cute glow",p:["⭐","🍭","🍬","✨"],mode:"twinkle",n:20,
+  candy:{name:"Starry Candy",tag:"Cute",price:200,desc:"Mint & candy sparkles with twinkling stars",fx:"cute glow",p:["⭐","🍭","🍬","✨"],mode:"twinkle",n:20,
     vars:V("#6fe3d0","#c7fff3","#1d3a40","#07100f","#17323a","#10242a","#2f7a82","#38b6b0","#10252b","#244650","#04201d",CUTE)},
-  bloodmoon:{name:"Blood Moon",tag:"Dark",price:3333,desc:"Crimson glow, heartbeat logo, rising embers",fx:"beat glow",p:["🔥","🩸","•"],mode:"rise",n:16,pc:"#ff5a4d",
+  bloodmoon:{name:"Blood Moon",tag:"Dark",price:200,desc:"Crimson glow, heartbeat logo, rising embers",fx:"beat glow",p:["🔥","🩸","•"],mode:"rise",n:16,pc:"#ff5a4d",
     vars:V("#ff4d4d","#ffb3b3","#4a0a0a","#070303","#2a0d0d","#1a0b0b","#6b1e1e","#a31616","#1c0b0b","#3a1515","#1a0505")},
-  bat:{name:"Gothic Bat Night",tag:"Dark",price:5000,desc:"Violet night with bats flying across",fx:"glow",p:["🦇","🦇","🌙"],mode:"fly",n:9,
+  bat:{name:"Gothic Bat Night",tag:"Dark",price:220,desc:"Violet night with bats flying across",fx:"glow",p:["🦇","🦇","🌙"],mode:"fly",n:9,
     vars:V("#b36bff","#e0c2ff","#2a0f45","#08040d","#26123d","#170c24","#5b2d8f","#7d3bd1","#180c26","#33194d","#16062a")},
-  neon:{name:"Neon Cyber Night",tag:"Dark",price:6666,desc:"Pulsing neon borders and glowing text",fx:"neon",p:["◆","✦","+"],mode:"twinkle",n:22,pc:"#ff4df0",
+  neon:{name:"Neon Cyber Night",tag:"Dark",price:260,desc:"Pulsing neon borders and glowing text",fx:"neon",p:["◆","✦","+"],mode:"twinkle",n:22,pc:"#ff4df0",
     vars:V("#00f0ff","#ff4df0","#1a0033","#05010a","#15093a","#0b0620","#1d6fa8","#00b8d4","#0c0728","#2a1559","#001418")},
-  haunted:{name:"Haunted Mist",tag:"Dark",price:8888,desc:"Drifting fog and floating ghosts",fx:"fog",p:["👻","💀","🕯️"],mode:"float",n:12,
+  haunted:{name:"Haunted Mist",tag:"Dark",price:300,desc:"Drifting fog and floating ghosts",fx:"fog",p:["👻","💀","🕯️"],mode:"float",n:12,
     vars:V("#8fe3b4","#d5ffe8","#0f2a24","#050a09","#12302a","#0c1a17","#2c6b57","#3aa07a","#0b1c18","#1d3a33","#04180f")}
 };
 const VARKEYS=["--gold","--gold2","--glow","--bg0","--tint","--tierbg","--tierline","--bar1","--notice","--line","--btntxt","--r","--br","--panelbg"];
@@ -228,12 +261,12 @@ function applySkin(){
     fx.appendChild(e);
   }
 }
-function equipSkin(id){data.skins.equipped=id||null;save();applySkin();refresh()}
+async function equipSkin(id){try{await mutate(()=>{data.skins.equipped=id||null});applySkin();refresh()}catch(e){toast(e.message)}}
 const swatch=sk=>`<span class="sw">${[sk.vars["--gold2"],sk.vars["--gold"],sk.vars["--glow"]].map(c=>`<i style="background:${c}"></i>`).join("")}</span>`;
 function renderShop(){
   const owned=data.skins.owned;
   $("shopItems").innerHTML=["Classic","Cute","Dark"].map(tag=>`<h3 style="margin:16px 0 10px">${tag} skins</h3><div class="tiergrid">${Object.entries(SKINS).filter(([,s])=>s.tag===tag).map(([id,s])=>`<div class="tier"><b>${esc(s.name)}</b>${swatch(s)}<small>${s.price} Coins · ${esc(s.desc)}</small><p>${owned.includes(id)?"<span class='pill'>Owned</span>":`<button class="secondary buy" data-id="${id}">Purchase</button>`}</p></div>`).join("")}</div>`).join("");
-  document.querySelectorAll(".buy").forEach(b=>b.onclick=()=>{try{purchaseCosmetic(b.dataset.id);refresh();toast("Purchase successful. Equip it in the Skins page.")}catch(e){toast(e.message)}});
+  document.querySelectorAll(".buy").forEach(b=>b.onclick=async()=>{try{await mutate(()=>purchaseCosmetic(b.dataset.id));refresh();toast("Purchase successful. Equip it in the Skins page.")}catch(e){toast(e.message)}});
 }
 function renderSkins(){
   const eq=data.skins.equipped,owned=data.skins.owned.filter(id=>SKINS[id]);
@@ -254,7 +287,7 @@ function createGiftCard(code,faceValue,note){
   const value=validAmount(faceValue);
   if(data.cards.some(c=>c.code.toLowerCase()===code.toLowerCase()))throw new Error("This gift card number already exists.");
   data.cards.unshift({id:code,code,faceValue:value,balance:value,note:String(note||"").slice(0,120),status:"available",xpAwarded:false,createdAt:new Date().toISOString()});
-  log("gift_card_created","Created "+code,value);save();
+  log("gift_card_created","Created "+code,value);
 }
 function redeemGiftCard(id,raw){
   const used=validAmount(raw),c=data.cards.find(x=>x.id===id);
@@ -268,14 +301,14 @@ function redeemGiftCard(id,raw){
     for(let l=1;l<=levelFor(s.lifetimeXp);l++)if(!s.claimedLevels.includes(l)){s.coins=Number(s.coins||0)+(REWARDS[l-1]||0);s.claimedLevels.push(l)}
   }
   c.balance=next;c.status=complete?"redeemed":"available";c.xpAwarded=complete?true:!!c.xpAwarded;
-  log("gift_card_redeemed",`${c.code}: redeemed $${used.toFixed(2)}${complete?`; completed, +${xpAdded} XP`:""}`,used);save();
+  log("gift_card_redeemed",`${c.code}: redeemed $${used.toFixed(2)}${complete?`; completed, +${xpAdded} XP`:""}`,used);
   return complete?`Card fully redeemed. Store earned ${xpAdded} XP.`:"Partial redemption saved.";
 }
 function purchaseCosmetic(id){
   const sk=SKINS[id];if(!sk)throw new Error("This skin is not valid.");
   if(data.skins.owned.includes(id))throw new Error("You already own this skin.");
   if(Number(data.settings.coins||0)<sk.price)throw new Error("Not enough Coins.");
-  data.settings.coins-=sk.price;data.skins.owned.push(id);log("cosmetic_purchase",sk.name,-sk.price);save();
+  data.settings.coins-=sk.price;data.skins.owned.push(id);log("cosmetic_purchase",sk.name,-sk.price);
 }
 
 /* ---------- rendering (unchanged from the original) ---------- */
@@ -304,15 +337,16 @@ function renderCards(){
   $("cardsBody").innerHTML=data.cards.filter(c=>(c.code+" "+(c.note||"")).toLowerCase().includes(term)).map(c=>`<tr><td>${esc(c.code)}</td><td>${esc(c.note||"—")}</td><td>${money(c.faceValue)}</td><td>${money(c.balance)}</td><td><span class="pill ${c.status==="redeemed"?"used":""}">${c.status==="redeemed"?"Redeemed":"Available"}</span></td><td>${c.status==="redeemed"?"—":`<button class="secondary redeem" data-id="${esc(c.id)}" data-bal="${c.balance}">Redeem</button>`}</td></tr>`).join("");
   document.querySelectorAll(".redeem").forEach(b=>b.onclick=()=>{
     openModal({title:"Redeem gift card",text:`Enter amount to redeem (remaining ${money(b.dataset.bal)})`,input:true,value:b.dataset.bal,okText:"Redeem",
-      onOk:v=>{const m=redeemGiftCard(b.dataset.id,Number(v));refresh();toast(m)}});
+      onOk:async v=>{const m=await mutate(()=>redeemGiftCard(b.dataset.id,Number(v)));refresh();toast(m)}});
   });
 }
 function renderHistory(){$("historyBody").innerHTML=data.history.map(h=>`<tr><td>${h.createdAt?new Date(h.createdAt).toLocaleString():"—"}</td><td>${esc(h.type||"")}</td><td>${esc(h.details||"")}</td><td>${h.amount==null?"—":esc(String(h.amount))}</td><td>${esc(h.actorEmail||"")}</td></tr>`).join("")}
 function refresh(){renderStats();renderCards();renderHistory();renderTiers()}
 function gotoPage(p){document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===p));document.querySelectorAll("main section").forEach(x=>x.classList.add("hidden"));$("page-"+p).classList.remove("hidden");renderTiers()}
 
-$("createCardBtn").onclick=()=>{
-  try{createGiftCard($("newCode").value,Number($("newAmount").value),$("newNote").value);
+$("createCardBtn").onclick=async()=>{
+  try{const code=$("newCode").value,amt=Number($("newAmount").value),note=$("newNote").value;
+    await mutate(()=>createGiftCard(code,amt,note));
     $("newCode").value="";$("newAmount").value="";$("newNote").value="";msg("cardMsg","Gift card created successfully.");refresh()}
   catch(e){msg("cardMsg",e.message)}
 };
@@ -321,10 +355,8 @@ document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>gotoPage(b.dat
 
 /* ---------- clear all data ---------- */
 $("clearBtn").onclick=()=>openModal({title:"Clear all data?",danger:true,okText:"Yes, clear everything",
-  text:"This permanently deletes ALL gift cards, XP, coins, skins, history and accounts in this browser. The site will be like a brand-new account. This cannot be undone. Export a backup first if you might need it.",
-  onOk:()=>{try{localStorage.removeItem(KEY)}catch(e){}sessionStorage.removeItem("amings_user");
-    data=blank();currentUser=null;applySkin();$("email").value="";$("password").value="";gotoPage("dashboard");refresh();showAuth();
-    msg("authMsg","All data cleared. Create a new account to start fresh.");toast("All data cleared.")}});
+  text:"This permanently deletes ALL gift cards, XP, coins, skins and history from the cloud, on every device. Your login stays and you start fresh like a new account. This cannot be undone. Export a backup first if you might need it.",
+  onOk:async()=>{await mutate(()=>{data=blank()});applySkin();gotoPage("dashboard");refresh();toast("All data cleared. Starting fresh.")}});
 
 /* ---------- backup / restore ---------- */
 $("exportBtn").onclick=()=>{
@@ -334,17 +366,22 @@ $("exportBtn").onclick=()=>{
 $("importBtn").onclick=()=>$("importFile").click();
 $("importFile").onchange=e=>{
   const f=e.target.files[0];if(!f)return;const r=new FileReader();
-  r.onload=()=>{let d;try{d=JSON.parse(r.result);if(!d||!Array.isArray(d.users)||!Array.isArray(d.cards))throw 0}catch(x){toast("Invalid backup file.");return}
-    openModal({title:"Import backup",text:"Replace all current data with this backup?",okText:"Replace",onOk:()=>{
-      data=norm(d);save();applySkin();
-      if(!data.users.some(u=>u.email===currentUser)){currentUser=null;sessionStorage.removeItem("amings_user");showAuth()}else refresh();
-      toast("Backup imported.")}})};
+  r.onload=()=>{let d;try{d=JSON.parse(r.result);if(!d||!Array.isArray(d.cards))throw 0}catch(x){toast("Invalid backup file.");return}
+    openModal({title:"Import backup",text:"Replace all current data with this backup?",okText:"Replace",onOk:async()=>{
+      await mutate(()=>{data=norm(d)});applySkin();refresh();toast("Backup imported.")}})};
   r.readAsText(f);e.target.value="";
 };
 
 /* ---------- start ---------- */
-applySkin();
-if(currentUser&&data.users.some(u=>u.email===currentUser))showApp();else{currentUser=null;showAuth()}
-
+applySkin();showAuth();
+(async()=>{
+  if(!sb){needCfg();return}
+  const r=await sb.auth.getSession();
+  if(r.data&&r.data.session)await enter(r.data.session.user);
+})();
+document.addEventListener("visibilitychange",async()=>{
+  if(document.hidden||!uid||$("appView").classList.contains("hidden"))return;
+  try{await pull();applySkin();refresh()}catch(e){}
+});
 </script>
 </body></html>
