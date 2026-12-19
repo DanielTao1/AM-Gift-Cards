@@ -1,6 +1,30 @@
 <!doctype html>
 <html lang="en">
-<head>
+<head>-- Run once in Supabase: SQL Editor -> New query -> paste -> Run
+create table if not exists public.vip_board (
+  user_id    uuid primary key references auth.users(id) on delete cascade,
+  name       text not null default '',
+  xp         numeric not null default 0,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.vip_board enable row level security;
+
+drop policy if exists "board read" on public.vip_board;
+drop policy if exists "board insert own" on public.vip_board;
+drop policy if exists "board update own" on public.vip_board;
+
+-- every signed-in user can see the ranking
+create policy "board read" on public.vip_board
+  for select to authenticated using (true);
+
+-- but can only write their own row
+create policy "board insert own" on public.vip_board
+  for insert to authenticated with check (auth.uid() = user_id);
+
+create policy "board update own" on public.vip_board
+  for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Aming's Massage · VIP & Gift Card</title>
   <meta name="theme-color" content="#0b0b0b">
