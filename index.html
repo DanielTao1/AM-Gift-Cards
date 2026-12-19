@@ -42,7 +42,8 @@
     body[data-fx~="neon"] :is(.panel,.stat,.nav){border-color:var(--gold);animation:neon 3s ease-in-out infinite}
     body[data-fx~="neon"] :is(h1,h2,strong){text-shadow:0 0 10px var(--gold)}
     body[data-fx~="beat"] .mark{animation:beat 1.6s ease-in-out infinite;box-shadow:0 0 14px var(--gold)}
-    body[data-fx~="wiggle"] button:hover{animation:wig .4s}
+    @media(hover:hover){body[data-fx~="wiggle"] button:hover{animation:wig .4s}}
+    html{scrollbar-gutter:stable;overflow-anchor:none}button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
     body[data-fx~="cute"]{font-family:ui-rounded,"Hiragino Maru Gothic ProN","Comic Sans MS","Chalkboard SE",system-ui,sans-serif}
     body[data-fx~="fog"]::after{content:"";position:fixed;inset:-20%;pointer-events:none;z-index:4;background:radial-gradient(ellipse at 20% 80%,rgba(180,255,220,.13),transparent 50%),radial-gradient(ellipse at 80% 70%,rgba(200,255,240,.10),transparent 55%);animation:fog 18s ease-in-out infinite alternate}
     @media (prefers-reduced-motion:reduce){#fx{display:none}body[data-fx] *{animation:none!important}}
@@ -156,7 +157,9 @@ async function pull(){
   data=norm(r.data.data);ver=r.data.version;
 }
 /* fetch latest -> apply change -> save only if nobody else saved in between (retry if they did) */
-async function mutate(fn){
+let _mq=Promise.resolve();
+function mutate(fn){const r=_mq.then(()=>mutateRun(fn));_mq=r.catch(()=>{});return r}
+async function mutateRun(fn){
   for(let i=0;i<3;i++){
     await pull();
     const out=fn();
@@ -237,29 +240,29 @@ if(sb)sb.auth.onAuthStateChange(ev=>{if(ev==="PASSWORD_RECOVERY")setTimeout(()=>
 const V=(gold,gold2,glow,bg0,tint,tierbg,tierline,bar1,notice,line,btntxt,extra)=>Object.assign({"--gold":gold,"--gold2":gold2,"--glow":glow,"--bg0":bg0,"--tint":tint,"--tierbg":tierbg,"--tierline":tierline,"--bar1":bar1,"--notice":notice,"--line":line,"--btntxt":btntxt},extra||{});
 const CUTE={"--r":"24px","--br":"999px"};
 const SKINS={
-  gold:{name:"Gold Button Skin",tag:"Classic",price:50,desc:"Shimmering gold buttons",fx:"shine",
+  gold:{name:"Gold Button Skin",tag:"Classic",price:100,desc:"Shimmering gold buttons",fx:"shine",
     vars:V("#f5c542","#ffe58a","#2e2410","#0a0a0a","#2f2612","#1d1a12","#5a4a1c","#b8891b","#211c10","#2b2b2b","#1a1204")},
-  emerald:{name:"Emerald Number Theme",tag:"Classic",price:200,desc:"Emerald green with sparkling gems",fx:"glow",p:["✦","◆","✧"],mode:"twinkle",n:16,pc:"#7dffc0",
+  emerald:{name:"Emerald Number Theme",tag:"Classic",price:2000,desc:"Emerald green with sparkling gems",fx:"glow",p:["✦","◆","✧"],mode:"twinkle",n:16,pc:"#7dffc0",
     vars:V("#3ddc97","#a8f5cf","#0f2a1f","#050c09","#12281f","#101c17","#235c43","#1f8f5f","#0f1f18","#1f3a2e","#04150d")},
-  midnight:{name:"Midnight UI Theme",tag:"Classic",price:550,desc:"Deep blue night with twinkling stars",fx:"",p:["★","✧","✦"],mode:"twinkle",n:22,pc:"#c3d4ff",
+  midnight:{name:"Midnight UI Theme",tag:"Classic",price:10000,desc:"Deep blue night with twinkling stars",fx:"",p:["★","✧","✦"],mode:"twinkle",n:22,pc:"#c3d4ff",
     vars:V("#7aa2ff","#c3d4ff","#10183a","#05070f","#141b3a","#0f1428","#2b3b7a","#3c56b8","#0e1430","#1f2850","#060b1f")},
-  royal:{name:"Royal Gold Theme",tag:"Classic",price:3800,desc:"Purple & gold, glowing panels, rising crowns",fx:"glow shine",p:["👑","✨","💎"],mode:"rise",n:12,
+  royal:{name:"Royal Gold Theme",tag:"Classic",price:300000,desc:"Purple & gold, glowing panels, rising crowns",fx:"glow shine",p:["👑","✨","💎"],mode:"rise",n:12,
     vars:V("#ffd24d","#fff0b3","#3a1f4d","#0b0610","#2d1b3d","#1c1226","#6b4a8a","#c28a1b","#1d1226","#3d2a52","#241500")},
-  sakura:{name:"Sakura Blossom",tag:"Cute",price:100,desc:"Soft pink, round corners, falling petals",fx:"cute wiggle",p:["🌸","🌸","💮"],mode:"fall",n:18,
+  sakura:{name:"Sakura Blossom",tag:"Cute",price:600,desc:"Soft pink, round corners, falling petals",fx:"cute wiggle",p:["🌸","🌸","💮"],mode:"fall",n:18,
     vars:V("#ff8fb8","#ffd1e3","#4a1f35","#150a10","#3a1a2a","#27121c","#8a3f62","#d9588a","#2a1420","#4a2336","#3a0f22",CUTE)},
-  boba:{name:"Bubble Tea Pink",tag:"Cute",price:350,desc:"Milk-tea colours with floating bubbles",fx:"cute wiggle",p:["🧋","🫧","🤎"],mode:"rise",n:16,
+  boba:{name:"Bubble Tea Pink",tag:"Cute",price:6000,desc:"Milk-tea colours with floating bubbles",fx:"cute wiggle",p:["🧋","🫧","🤎"],mode:"rise",n:16,
     vars:V("#e8b98f","#fbe3cc","#3b2a22","#120d0a","#33241c","#241a15","#7a5a45","#b9825a","#271c16","#42302a","#2a1608",CUTE)},
-  kitty:{name:"Kitty Paws",tag:"Cute",price:800,desc:"Lavender dream with floating paws & kitties",fx:"cute wiggle",p:["🐾","🐱","🎀"],mode:"float",n:14,
+  kitty:{name:"Kitty Paws",tag:"Cute",price:30000,desc:"Lavender dream with floating paws & kitties",fx:"cute wiggle",p:["🐾","🐱","🎀"],mode:"float",n:14,
     vars:V("#b9a3ff","#e4dbff","#2c2250","#0c0a18","#261f45","#1a1530","#5c4aa8","#7b63e0","#181330","#2f2757","#1a1040",CUTE)},
-  candy:{name:"Starry Candy",tag:"Cute",price:1800,desc:"Mint & candy sparkles with twinkling stars",fx:"cute glow",p:["⭐","🍭","🍬","✨"],mode:"twinkle",n:20,
+  candy:{name:"Starry Candy",tag:"Cute",price:100000,desc:"Mint & candy sparkles with twinkling stars",fx:"cute glow",p:["⭐","🍭","🍬","✨"],mode:"twinkle",n:20,
     vars:V("#6fe3d0","#c7fff3","#1d3a40","#07100f","#17323a","#10242a","#2f7a82","#38b6b0","#10252b","#244650","#04201d",CUTE)},
-  bloodmoon:{name:"Blood Moon",tag:"Dark",price:1200,desc:"Crimson glow, heartbeat logo, rising embers",fx:"beat glow",p:["🔥","🩸","•"],mode:"rise",n:16,pc:"#ff5a4d",
+  bloodmoon:{name:"Blood Moon",tag:"Dark",price:60000,desc:"Crimson glow, heartbeat logo, rising embers",fx:"beat glow",p:["🔥","🩸","•"],mode:"rise",n:16,pc:"#ff5a4d",
     vars:V("#ff4d4d","#ffb3b3","#4a0a0a","#070303","#2a0d0d","#1a0b0b","#6b1e1e","#a31616","#1c0b0b","#3a1515","#1a0505")},
-  bat:{name:"Gothic Bat Night",tag:"Dark",price:2600,desc:"Violet night with bats flying across",fx:"glow",p:["🦇","🦇","🌙"],mode:"fly",n:9,
+  bat:{name:"Gothic Bat Night",tag:"Dark",price:200000,desc:"Violet night with bats flying across",fx:"glow",p:["🦇","🦇","🌙"],mode:"fly",n:9,
     vars:V("#b36bff","#e0c2ff","#2a0f45","#08040d","#26123d","#170c24","#5b2d8f","#7d3bd1","#180c26","#33194d","#16062a")},
-  neon:{name:"Neon Cyber Night",tag:"Dark",price:5500,desc:"Pulsing neon borders and glowing text",fx:"neon",p:["◆","✦","+"],mode:"twinkle",n:22,pc:"#ff4df0",
+  neon:{name:"Neon Cyber Night",tag:"Dark",price:500000,desc:"Pulsing neon borders and glowing text",fx:"neon",p:["◆","✦","+"],mode:"twinkle",n:22,pc:"#ff4df0",
     vars:V("#00f0ff","#ff4df0","#1a0033","#05010a","#15093a","#0b0620","#1d6fa8","#00b8d4","#0c0728","#2a1559","#001418")},
-  haunted:{name:"Haunted Mist",tag:"Dark",price:8000,desc:"Drifting fog and floating ghosts",fx:"fog",p:["👻","💀","🕯️"],mode:"float",n:12,
+  haunted:{name:"Haunted Mist",tag:"Dark",price:1000000,desc:"Drifting fog and floating ghosts",fx:"fog",p:["👻","💀","🕯️"],mode:"float",n:12,
     vars:V("#8fe3b4","#d5ffe8","#0f2a24","#050a09","#12302a","#0c1a17","#2c6b57","#3aa07a","#0b1c18","#1d3a33","#04180f")}
 };
 const VARKEYS=["--gold","--gold2","--glow","--bg0","--tint","--tierbg","--tierline","--bar1","--notice","--line","--btntxt","--r","--br","--panelbg"];
@@ -297,8 +300,8 @@ function renderSkins(){
 }
 
 /* ---------- business rules (same as the original Cloud Functions) ---------- */
-const THRESHOLDS=[100,250,450,700,1000,1400,1900,2500,3200,4000,5000,6200,7600,9200,11000,13000,15300,17900,20800,24000,28000,32500,37500,43000,49000,55500,62500,70000,78000,87000];
-const REWARDS=[100,150,200,250,300,400,500,600,750,1000,1200,1400,1600,1800,2000,2300,2600,3000,3500,4000,4500,5000,5500,6000,7000,8000,9000,10000,12000,15000];
+const THRESHOLDS=[100, 200, 400, 800, 1600, 3200, 6400, 8000, 10000, 12800, 20000, 30000, 40000, 50000, 60000, 70000, 80000, 90000, 100000, 150000, 200000, 250000, 300000, 350000, 400000, 450000, 500000, 550000, 600000, 650000];
+const REWARDS=[100, 200, 500, 1000, 1500, 2000, 3000, 4000, 5000, 7000, 9000, 11000, 13000, 16000, 19000, 22000, 25000, 28000, 32000, 36000, 40000, 44000, 48000, 52000, 57000, 62000, 67000, 72000, 77000, 82000];
 const lvName=n=>n<=0?"VIP 0":n<=10?"VIP "+n:n<=20?"SVIP "+(n-10):"SSVIP "+(n-20);
 const levelFor=xp=>THRESHOLDS.filter(t=>xp>=t).length;
 function validAmount(v){if(typeof v!=="number"||!isFinite(v)||v<=0||Math.abs(Math.round(v*100)-v*100)>1e-6)throw new Error("Amount must be greater than zero with up to 2 decimals.");return Math.round(v*100)/100}
@@ -411,5 +414,8 @@ document.addEventListener("visibilitychange",async()=>{
   if(document.hidden||!uid||$("appView").classList.contains("hidden"))return;
   try{await pull();applySkin();refresh()}catch(e){}
 });
+/* ignore rapid repeat taps on the same button (prevents double actions and page shake) */
+const _lc=new WeakMap();
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button");if(!b)return;const n=Date.now();if(n-(_lc.get(b)||0)<450){e.stopImmediatePropagation();e.preventDefault();return}_lc.set(b,n)},true);
 </script>
 </body></html>
