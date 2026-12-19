@@ -361,8 +361,8 @@ function purchaseCosmetic(id){
 const today=()=>new Date().toLocaleDateString("en-CA",{timeZone:"America/New_York"});
 const rewardFor=r=>r===1?300:r===2?200:r===3?100:(r>=4&&r<=10)?10:0;
 const myName=()=>((data.settings&&data.settings.nickname)||(currentUser||"").split("@")[0]||"user").slice(0,20);
-let board={rows:[],rank:null,ok:true};
-async function publishBoard(){try{await sb.from("vip_board").upsert({user_id:uid,name:myName(),xp:Number(data.settings.lifetimeXp||0),updated_at:new Date().toISOString()})}catch(e){}}
+let board={rows:[],rank:null,ok:true},pubErr="";
+async function publishBoard(){try{const r=await sb.from("vip_board").upsert({user_id:uid,name:myName(),xp:Number(data.settings.lifetimeXp||0),updated_at:new Date().toISOString()});pubErr=r.error?r.error.message:""}catch(e){pubErr=(e&&e.message)||String(e)}}
 async function loadBoard(){
   try{
     const r=await sb.from("vip_board").select("user_id,name,xp").gt("xp",0).order("xp",{ascending:false}).order("updated_at",{ascending:true}).limit(10);
@@ -370,7 +370,7 @@ async function loadBoard(){
     const xp=Number(data.settings.lifetimeXp||0),i=r.data.findIndex(x=>x.user_id===uid);let rank=null;
     if(i>=0)rank=i+1;else if(xp>0){const c=await sb.from("vip_board").select("user_id",{count:"exact",head:true}).gt("xp",xp);rank=Math.max(11,(c.count||0)+1)}
     board={rows:r.data,rank,ok:true};
-  }catch(e){board={rows:[],rank:null,ok:false}}
+  }catch(e){board={rows:[],rank:null,ok:false,err:(e&&e.message)||String(e)}}
   renderBoard();
 }
 function boardState(){
@@ -383,11 +383,12 @@ function renderBoard(){
   const st=boardState(),rank=board.rank,xp=Number(data.settings.lifetimeXp||0);
   $("boardDot").textContent=st==="ready"?"🔴":st==="done"?"🟢":"";
   let head;
-  if(!board.ok)head=`<p class="muted">${t("Leaderboard is not set up yet. Run leaderboard.sql in Supabase.")}</p>`;
+  if(!board.ok)head=`<p class="muted">${t("Leaderboard is not set up yet. Run leaderboard.sql in Supabase.")}</p><small class="muted">${esc(board.err||"")}</small>`;
   else if(xp<=0)head=`<p class="muted">${t("Earn XP by redeeming gift cards to join the leaderboard.")}</p>`;
   else if(st==="none")head=`<p>${t("Your rank: #{0}",rank)}</p><p class="muted">${t("Reach the top 10 to earn daily Coins.")}</p>`;
   else if(st==="ready")head=`<p>🔴 ${t("You are rank #{0}. Today's reward: {1} Coins",rank,rewardFor(rank))}</p><button class="bclaim" id="claimBtn">${t("Claim reward")}</button>`;
   else head=`<p>🟢 ${t("Claimed today. Come back tomorrow!")}</p><p class="muted">${t("Your rank: #{0}",rank)}</p>`;
+  if(pubErr)head+=`<small class="muted">${esc(pubErr)}</small>`;
   const medal=i=>["🥇","🥈","🥉"][i]||("#"+(i+1));
   const row=(x,i,me)=>`<div class="brow${me?" me":""}"><div class="brank">${medal(i)}</div><div class="bname">${esc(x.name||"—")}${me?" "+t("(you)"):""}<small class="muted">${lvName(levelFor(Number(x.xp)))}</small></div><div class="bxp">${Number(x.xp).toLocaleString()} XP<small class="muted">+${rewardFor(i+1)} ${t("Coins")}</small></div></div>`;
   let rows=board.rows.map((x,i)=>row(x,i,x.user_id===uid)).join("");
