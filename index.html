@@ -157,10 +157,8 @@
     .alcard .rtop b{font-size:19px}.alcard .rline{margin-top:6px;font-size:14px}.alcard .rline b{color:var(--gold2)}.alcard .alok{width:100%;margin-top:10px;padding:12px;font-size:16px;background:linear-gradient(135deg,#9af0c6,#3ecf8e);color:#052b1a;border-radius:13px;box-shadow:0 5px 0 rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.5)}.alcard .alok:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.45)}
     .tclock{font-size:15px;color:var(--gold2);font-weight:700;margin-top:2px}.trow{display:flex;gap:10px;margin-top:9px;padding:10px 12px;border-radius:12px;background:var(--tierbg);border:1px solid var(--tierline);border-left:4px solid var(--gold)}.trow.n{border-left-color:#3ecf8e}.trow .tt{flex:none;width:62px;font-weight:800;color:var(--gold2);font-size:14px}.trow.done{opacity:.6}.trow[data-id]{cursor:pointer;touch-action:manipulation;transition:.15s}.trow[data-id]:hover{box-shadow:0 0 14px var(--glow);border-color:var(--gold)}.trow[data-id]:active{transform:scale(.985)}.tgo{align-self:center;font-size:26px;color:var(--gold2);flex:none;line-height:1}
     .todaypanel{border:1.5px solid #9d7bff!important;background:linear-gradient(160deg,rgba(157,123,255,.16),var(--panelbg) 60%)!important;box-shadow:0 0 26px rgba(157,123,255,.3)}.todaypanel .clhead{align-items:center}.todaypanel .clhead .i3{width:52px;height:52px}
-    body.tview .nav,body.tview .top,body.tview #tviewBtn,body.tview .clact,body.tview #page-customers>*:not(.heading):not(#alertPanel):not(#todayPanel):not(#recPanel){display:none!important}body.tview .layout{display:block}body.tview .wrap{padding-top:58px}
-    body.tview .kioskexit{top:10px;left:10px;right:auto;bottom:auto}
     @media(max-width:850px){body.onintake .top{display:none}body.onintake .nav{margin-right:54px;margin-bottom:12px}body.onintake .wrap{padding-top:12px}}
-    body.kiosk .nav,body.kiosk .top,body.kiosk .langbtn.hidekiosk{display:none}body.kiosk .layout{display:block}body.kiosk #kioskBtn,body.kiosk #todayBtn{display:none}.kioskexit{position:fixed;right:12px;bottom:12px;z-index:46;width:auto;padding:9px 14px;opacity:.55;font-size:13px}
+    body.kiosk .nav,body.kiosk .top,body.kiosk .langbtn.hidekiosk{display:none}body.kiosk .layout{display:block}body.kiosk #kioskBtn{display:none}body.kiosk .clact{display:none}.kioskexit{position:fixed;right:12px;bottom:12px;z-index:46;width:auto;padding:9px 14px;opacity:.55;font-size:13px}
     
     .sk{position:relative;text-align:center;border-color:color-mix(in srgb,var(--g) 55%,#000);box-shadow:0 0 18px color-mix(in srgb,var(--g) 28%,transparent);transition:transform .25s}.sk:hover{transform:translateY(-3px)}.skon{outline:2px solid var(--g)}
     .sk .skp{font-size:17px;font-weight:800;color:var(--gold2)}.skprev{position:relative;height:118px;border-radius:14px;overflow:hidden;margin-bottom:10px}.skprev span{position:absolute;will-change:transform}
@@ -341,7 +339,7 @@
       </section>
 
       <section id="page-customers" class="hidden">
-        <div class="heading"><div><h2>Customers</h2><small>Phone book · client records · holiday offers by text message</small></div><button class="secondary" id="tviewBtn"><span>🔒 Therapist view</span></button></div>
+        <div class="heading"><div><h2>Customers</h2><small>Phone book · client records · holiday offers by text message</small></div></div>
         <div id="alertPanel" class="hidden"></div>
         <div class="panel todaypanel" id="todayPanel"></div>
         <div class="panel recpanel" id="recPanel">
@@ -385,7 +383,6 @@
   </div>
 </div>
 <button id="kioskExit" class="secondary kioskexit hidden"><span>🔓 Staff</span></button>
-<button id="tviewExit" class="secondary kioskexit hidden"><span>🔓 Exit therapist view</span></button>
 <div id="fx"></div>
 <div id="gcFx" class="hidden"></div>
 <button id="langBtn" class="langbtn secondary" title="Language / 语言">EN</button>
@@ -478,7 +475,7 @@ function openModal({title,text,input,value,okText,onOk,danger,type}){
 
 /* ---------- auth (Supabase: one account works on every device) ---------- */
 function showAuth(){$("authView").classList.remove("hidden");$("appView").classList.add("hidden")}
-function showApp(){$("authView").classList.add("hidden");$("appView").classList.remove("hidden");$("userEmail").textContent=currentUser||"";startData();gotoPage("intake");try{if(localStorage.getItem("am_tview")==="1")setTview(true,true)}catch(e){}}
+function showApp(){$("authView").classList.add("hidden");$("appView").classList.remove("hidden");$("userEmail").textContent=currentUser||"";startData();gotoPage("intake")}
 async function enter(user){uid=user.id;currentUser=user.email;try{await pull();applySkin();msg("authMsg","");showApp();publishBoard().then(loadBoard)}catch(e){msg("authMsg",t("Could not load data: {0}",e.message))}}
 function needCfg(){if(!sb){msg("authMsg","Setup needed: fill in SUPABASE_URL and SUPABASE_ANON_KEY at the top of index.html.");return true}return false}
 const creds=()=>[$("email").value.trim().toLowerCase(),$("password").value];
@@ -897,28 +894,20 @@ function openToday(){
   $("todayBox").querySelectorAll(".tclk").forEach(e=>e.textContent=clockText());
   $("todayModal").classList.remove("hidden");
   try{unlockAudio();tones([[700,0,.05],[950,.05,.09,"sine"]],.1)}catch(e){}
+  if(sb&&uid&&!_busy)pull().then(()=>{if(!$("todayModal").classList.contains("hidden")&&$("clModal").classList.contains("hidden")){const L2=todaySorted();$("todayBox").querySelectorAll(".trow,p.muted,.cbadge").forEach(e=>e.remove());const h=$("todayBox").querySelector(".clhead");h.insertAdjacentHTML("afterend",`<div class="cbadge u" style="margin-top:8px">${t("{0} today",L2.length)}</div>`+todayRows(L2));renderAlerts()}}).catch(()=>{});
 }
 function closeToday(){$("todayModal").classList.add("hidden")}
 
-/* ---------- therapist view: locks this device to the Customers page (today + records only) ---------- */
-function setTview(on,keep){
-  document.body.classList.toggle("tview",on);$("tviewExit").classList.toggle("hidden",!on);
-  if(!keep)try{on?localStorage.setItem("am_tview","1"):localStorage.removeItem("am_tview")}catch(e){}
-  if(on){curPage="";gotoPage("customers");renderContacts()}else{gotoPage("customers")}
-  setTimeout(()=>{try{window.scrollTo(0,0)}catch(e){}},0);
-}
 function bindAlerts(){
   $("alertPanel").onclick=e=>{const b=e.target.closest("[data-al]");if(!b)return;b.dataset.al==="all"?dismissAlerts():dismissAlerts(b.dataset.id,b.dataset.at)};
   const rowGo=e=>{const r=e.target.closest(".trow[data-id]");if(r)openClient(r.dataset.id,+r.dataset.vi)};
   $("todayPanel").onclick=rowGo;$("todayBox").addEventListener("click",rowGo);
   $("todayBtn").onclick=openToday;
-  $("tviewBtn").onclick=()=>openModal({title:"Therapist view",text:"This device will show only today's appointments and client notes. Other pages and phone numbers are hidden. Exiting needs the data password (if you set one).",okText:"Lock to therapist view",onOk:async()=>setTview(true)});
-  $("tviewExit").onclick=()=>{if(hasPw())needPw("Exit therapist view","Enter the data password.","Exit",async()=>setTview(false));else setTview(false)};
   $("todayModal").onclick=e=>{if(e.target===$("todayModal")||e.target.closest("[data-t=close]"))closeToday()};
   document.addEventListener("keydown",e=>{if(e.key==="Escape")closeToday()});
   const soft=()=>{if(curPage==="customers")renderContacts();else renderAlerts()};
-  setInterval(async()=>{if(!uid||!loaded||_busy||document.hidden||document.body.classList.contains("kiosk")||!sb)return;try{await pull();soft()}catch(e){}},10000);
-  document.addEventListener("visibilitychange",async()=>{if(document.hidden||!uid||!loaded||_busy||!sb||document.body.classList.contains("kiosk"))return;try{await pull();soft()}catch(e){}});
+  setInterval(async()=>{if(!uid||!loaded||_busy||document.hidden||!sb)return;try{await pull();soft()}catch(e){}},10000);
+  document.addEventListener("visibilitychange",async()=>{if(document.hidden||!uid||!loaded||_busy||!sb)return;try{await pull();soft()}catch(e){}});
 }
 function renderContacts(){
   if(!$("custBody"))return;
@@ -1036,8 +1025,8 @@ function bothSVG(){return `<svg class="ikbody" viewBox="0 0 420 388" role="img" 
 function ikDate(iso){try{return new Date(iso).toLocaleDateString(lang==="zh"?"zh-CN":"en-US",{year:"numeric",month:"short",day:"numeric"})}catch(e){return""}}
 function visitChips(v){return (v.focus||[]).map(k=>`<span class="hc f">${esc(alab(k))}</span>`).join("")+(v.pain||[]).map(k=>`<span class="hc p">🔴 ${esc(alab(k))}</span>`).join("")}
 function lastVisitLine(c){const v=c.visits&&c.visits[0];if(!v)return"";const ks=[...(v.focus||[]),...(v.pain||[])].slice(0,4).map(alab).join(", ");return `<small class="muted" style="display:block">${esc(ikDate(v.at))} · ${esc(ks)}</small>`}
-const maskPhone=p=>{const d=digits(p).slice(-10);return d.length===10?`(${d.slice(0,3)}) •••-${d.slice(6)}`:"•••"};
-const showPhone=p=>(document.body.classList.contains("kiosk")||document.body.classList.contains("tview"))?maskPhone(p):p;
+const maskPhone=p=>{const d=digits(p).slice(-10);return d.length===10?`${d.slice(0,3)}-XXX-${d.slice(6)}`:"XXX-XXX-XXXX"};
+const showPhone=p=>document.body.classList.contains("kiosk")?maskPhone(p):p;
 function pickedClient(){return ik.type==="old"&&ik.pickId?data.contacts.find(x=>x.id===ik.pickId)||null:null}
 function matchClient(){if(ik.type==="old")return pickedClient();const d=digits($("ikPhone").value);return d.length>=10?data.contacts.find(c=>last10(c.phone)===d.slice(-10)):null}
 function renderIntake(){
@@ -1386,7 +1375,7 @@ function renderHistory(){
 let curPage="dashboard";
 function renderPage(){if(curPage==="intake")renderIntake();else if(curPage==="customers")renderContacts();else if(curPage==="cards")renderCards();else if(curPage==="history")renderHistory();else if(curPage==="timeline")renderTimeline()}
 function refresh(){renderStats();renderTiers();renderBoard();renderCheckin();renderDanger();renderContacts();renderPage()}
-function gotoPage(p){if(document.body.classList.contains("kiosk")&&p!=="intake")return;if(document.body.classList.contains("tview")&&p!=="customers")return;curPage=p;document.body.classList.toggle("onintake",p==="intake");document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===p));document.querySelectorAll("main section").forEach(x=>x.classList.add("hidden"));$("page-"+p).classList.remove("hidden");renderTiers();if(p==="intake")setTimeout(ikFit,0);if(p==="board")loadBoard();if(p==="checkin")renderCheckin();renderPage()}
+function gotoPage(p){if(document.body.classList.contains("kiosk")&&p!=="intake")return;curPage=p;document.body.classList.toggle("onintake",p==="intake");document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===p));document.querySelectorAll("main section").forEach(x=>x.classList.add("hidden"));$("page-"+p).classList.remove("hidden");renderTiers();if(p==="intake")setTimeout(ikFit,0);if(p==="board")loadBoard();if(p==="checkin")renderCheckin();renderPage()}
 
 $("createCardBtn").onclick=async()=>{
   try{unlockAudio();const code=$("newCode").value,amt=Number($("newAmount").value),note=$("newNote").value,ph=$("newPhone").value,em=$("newEmail").value;
