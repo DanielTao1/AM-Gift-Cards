@@ -26,7 +26,7 @@
     .tiergrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.tier{background:var(--tierbg);border:1px solid var(--tierline);padding:14px;border-radius:12px}.tier b{display:block;color:var(--gold2);font-size:18px}
     .notice{border-left:3px solid var(--gold);padding:10px 13px;background:var(--notice);color:#d8cfbc;font-size:13px;border-radius:5px}
     .sw{display:flex;gap:5px;margin:8px 0}.sw i{width:22px;height:22px;border-radius:50%;border:1px solid #fff3;display:block}.tier p{margin:10px 0 0}.tier small{display:block}
-    #fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}#fx span{position:absolute;user-select:none;will-change:transform}
+    #fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1}#authView,#appView{position:relative;z-index:2}#fx span{position:absolute;user-select:none;will-change:transform}
     @keyframes fx-fall{0%{transform:translate(0,-12vh) rotate(0);opacity:0}10%{opacity:.85}50%{transform:translate(30px,50vh) rotate(180deg)}100%{transform:translate(-20px,112vh) rotate(360deg);opacity:.85}}
     @keyframes fx-rise{0%{transform:translate(0,112vh) scale(.8);opacity:0}10%{opacity:.85}50%{transform:translate(25px,50vh)}100%{transform:translate(-15px,-12vh) scale(1.1);opacity:0}}
     @keyframes fx-float{0%,100%{transform:translate(0,0)}50%{transform:translate(35px,-28px)}}
@@ -45,7 +45,7 @@
     @media(hover:hover){body[data-fx~="wiggle"] button:hover{animation:wig .4s}}
     html{scrollbar-gutter:stable;overflow-anchor:none}button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
     body[data-fx~="cute"]{font-family:ui-rounded,"Hiragino Maru Gothic ProN","Comic Sans MS","Chalkboard SE",system-ui,sans-serif}
-    body[data-fx~="fog"]::after{content:"";position:fixed;inset:-20%;pointer-events:none;z-index:4;background:radial-gradient(ellipse at 20% 80%,rgba(180,255,220,.13),transparent 50%),radial-gradient(ellipse at 80% 70%,rgba(200,255,240,.10),transparent 55%);animation:fog 18s ease-in-out infinite alternate}
+    body[data-fx~="fog"]::after{content:"";position:fixed;inset:-20%;pointer-events:none;z-index:1;background:radial-gradient(ellipse at 20% 80%,rgba(180,255,220,.13),transparent 50%),radial-gradient(ellipse at 80% 70%,rgba(200,255,240,.10),transparent 55%);animation:fog 18s ease-in-out infinite alternate}
     @media (prefers-reduced-motion:reduce){#fx{display:none}body[data-fx] *{animation:none!important}}
     .gcard{background:var(--tierbg);border:1px solid var(--tierline);border-radius:var(--r);margin-bottom:14px;overflow:hidden}
     .gsum{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:20px;cursor:pointer;-webkit-tap-highlight-color:transparent}
