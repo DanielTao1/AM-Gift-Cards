@@ -107,6 +107,16 @@
     .ikprs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}.ikprs button{width:100%;padding:16px 6px;font-size:17px}.ikprs button.on{border-color:var(--gold);color:var(--gold2);box-shadow:0 0 12px var(--glow)}
     .ikfoot{display:flex;flex-direction:column;gap:4px}.ikfoot .msg{min-height:0}.ikbtns{display:flex;gap:10px}.ikbtns button{padding:14px;font-size:17px}#ikBack{flex:0 0 36%}#ikNext{flex:1}
     body.kiosk .kioskexit{top:10px;left:10px;right:auto;bottom:auto}
+    .nav button.hero{--a:#d6b56d;--b:#f0d99c;position:relative;overflow:hidden;display:flex;align-items:center;gap:9px;color:#fff;font-weight:800;border:1.5px solid var(--a);background:linear-gradient(135deg,color-mix(in srgb,var(--a) 38%,#111),color-mix(in srgb,var(--b) 22%,#111));box-shadow:0 0 14px color-mix(in srgb,var(--a) 45%,transparent),inset 0 1px 0 rgba(255,255,255,.18);animation:heroGlow 2.8s ease-in-out infinite;transition:transform .15s,filter .2s}
+    .nav button.hero.h1{--a:var(--gold);--b:var(--gold2)}.nav button.hero.h2{--a:#4aa8ff;--b:#9fe0ff}.nav button.hero.h3{--a:#ff6fa5;--b:#ffb36b}
+    .nav button.hero::after{content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.4),transparent);transform:skewX(-20deg);animation:heroSheen 3.4s ease-in-out infinite}.nav button.hero.h2::after{animation-delay:.6s}.nav button.hero.h3::after{animation-delay:1.2s}
+    .nav button.hero .hi{font-style:normal;font-size:20px;filter:drop-shadow(0 0 6px var(--a));animation:heroBob 2.2s ease-in-out infinite}.nav button.hero span{position:relative;z-index:1;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+    .nav button.hero:hover{filter:brightness(1.15);background:linear-gradient(135deg,color-mix(in srgb,var(--a) 48%,#111),color-mix(in srgb,var(--b) 30%,#111));color:#fff}
+    .nav button.hero.active{background:linear-gradient(135deg,var(--a),var(--b));color:#14110a;box-shadow:0 0 0 3px color-mix(in srgb,var(--a) 35%,transparent),0 0 24px var(--a);transform:translateY(-1px)}.nav button.hero.active span{text-shadow:none}
+    .nav button.hero.pop{animation:heroPop .45s cubic-bezier(.2,1.5,.4,1)}
+    @keyframes heroGlow{0%,100%{box-shadow:0 0 10px color-mix(in srgb,var(--a) 35%,transparent),inset 0 1px 0 rgba(255,255,255,.18)}50%{box-shadow:0 0 22px color-mix(in srgb,var(--a) 75%,transparent),inset 0 1px 0 rgba(255,255,255,.25)}}
+    @keyframes heroSheen{0%,55%{left:-70%}100%{left:130%}}@keyframes heroBob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-2px) rotate(-6deg)}}@keyframes heroPop{0%{transform:scale(.88)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+    @media(prefers-reduced-motion:reduce){.nav button.hero,.nav button.hero::after,.nav button.hero .hi{animation:none}}
     @media(max-width:850px){body.onintake .top{display:none}body.onintake .nav{margin-right:54px;margin-bottom:12px}body.onintake .wrap{padding-top:12px}}
     body.kiosk .nav,body.kiosk .top,body.kiosk .langbtn.hidekiosk{display:none}body.kiosk .layout{display:block}body.kiosk #kioskBtn{display:none}.kioskexit{position:fixed;right:12px;bottom:12px;z-index:46;width:auto;padding:9px 14px;opacity:.55;font-size:13px}
     
@@ -122,7 +132,7 @@
     @keyframes pv-fly{0%{transform:translateX(-44px)}100%{transform:translateX(200px)}}
     .modal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:grid;place-items:center;z-index:50;padding:16px}.box{width:100%;max-width:380px;margin:0}.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#211d15;border:1px solid var(--gold);color:var(--gold2);padding:12px 18px;border-radius:12px;z-index:60;max-width:90%;text-align:center}
     .langbtn{position:fixed;top:10px;right:10px;z-index:45;width:40px;height:40px;padding:0;border-radius:50%;font-size:14px;font-weight:800;color:var(--gold2);border:1px solid var(--gold)}.top{padding-right:52px}.vipclick{cursor:pointer}.vgroup{margin:16px 0 8px;font-size:14px;color:var(--gold2)}.t2{border-color:#8fd0ff}.t2 b{color:#8fd0ff}.t3{border-color:#ff8fd0}.t3 b{color:#ff8fd0}
-    @media(max-width:850px){.layout{grid-template-columns:1fr}.nav{position:static;display:flex;overflow:auto}.nav button{width:auto;white-space:nowrap}.grid{grid-template-columns:repeat(2,1fr)}.tiergrid{grid-template-columns:repeat(2,1fr)}.wrap{padding:15px}}
+    @media(max-width:850px){.layout{grid-template-columns:1fr}.nav{position:static;display:flex;overflow:auto}.nav button{width:auto;white-space:nowrap;flex:none}.nav button.hero{padding:10px 14px;margin:3px 4px 3px 0}.grid{grid-template-columns:repeat(2,1fr)}.tiergrid{grid-template-columns:repeat(2,1fr)}.wrap{padding:15px}}
     @media(max-width:480px){.grid{grid-template-columns:1fr 1fr}.top{align-items:flex-start}.topright{flex-direction:column;align-items:end}.heading{align-items:flex-start;gap:10px;flex-direction:column}}
   .ckgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px}.cktile{position:relative;background:var(--tierbg);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}.cktile small{display:block;color:var(--muted)}.cktile b{display:block;font-size:17px;margin-top:2px}.cktile.done{border-color:var(--gold);opacity:.65}.cktile.done i{position:absolute;top:4px;right:6px;font-style:normal;color:var(--gold2);font-size:12px}.cktile.now{border-color:var(--gold2);box-shadow:0 0 14px var(--gold);background:var(--tint)}.cktile.big b{color:var(--gold2)}
   </style>
@@ -148,16 +158,16 @@
   </header>
   <div class="layout">
     <nav class="nav">
-      <button data-page="intake">Client Intake</button>
+      <button class="hero h1" data-page="intake"><i class="hi">📋</i><span>Client Intake</span></button>
+      <button class="hero h2" data-page="customers"><i class="hi">👥</i><span>Customers</span></button>
+      <button class="hero h3" data-page="cards"><i class="hi">🎁</i><span>Gift Cards</span></button>
       <button class="active" data-page="dashboard">Dashboard</button>
-      <button data-page="cards">Gift Cards</button>
       <button data-page="vip">VIP & Rewards</button>
       <button data-page="shop">Coin Shop</button>
       <button data-page="skins">Skins</button>
       <button data-page="board"><span>Leaderboard</span><i class="dotm" id="boardDot"></i></button>
       <button data-page="checkin"><span>Daily Check-in</span><i class="dotm" id="ckDot"></i></button>
       <button data-page="timeline">Timeline</button>
-      <button data-page="customers">Customers</button>
       <button data-page="history">History</button>
     </nav>
     <main class="content">
@@ -1220,7 +1230,7 @@ $("eSave").onclick=async()=>{
   b.disabled=false;
 };
 let _sd;$("cardSearch").oninput=()=>{clearTimeout(_sd);_sd=setTimeout(()=>{cardLimit=PAGE;renderCards()},180)};
-document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>gotoPage(b.dataset.page));
+document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>{if(b.classList.contains("hero")){b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop");try{unlockAudio();tones([[660,0,.06],[880,.06,.07],[1175,.12,.12,"sine"]],.12)}catch(e){}}gotoPage(b.dataset.page)});
 
 
 /* ---------- timeline: look up records by date ---------- */
