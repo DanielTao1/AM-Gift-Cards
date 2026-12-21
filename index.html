@@ -77,6 +77,11 @@
     @keyframes xpup{0%{opacity:0;transform:translateY(16px) scale(.8)}60%{opacity:1;transform:translateY(-6px) scale(1.1)}100%{opacity:1;transform:translateY(0) scale(1)}}
     @keyframes xpg{0%,100%{box-shadow:0 0 0 transparent}50%{box-shadow:0 0 18px 4px var(--gold)}}.xpglow{animation:xpg .6s ease-in-out 3}
     .tlday{margin:18px 0 6px;color:var(--gold2);font-size:15px;font-weight:800}.tlrow{display:flex;gap:12px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line);font-size:14px}.tlrow .tm{color:var(--muted);min-width:56px}.tlrow .ty{min-width:92px;font-weight:700}.tlrow .tx{flex:1;min-width:0;word-break:break-word}.tlrow .am{font-weight:800}
+    .phonecard{border:1px solid var(--gold);background:linear-gradient(135deg,var(--panelbg),var(--tint));box-shadow:0 0 22px var(--glow)}.ring{display:inline-block;animation:ringp 2.6s ease-in-out infinite;transform-origin:50% 60%}@keyframes ringp{0%,60%,100%{transform:rotate(0)}10%,30%,50%{transform:rotate(-16deg)}20%,40%{transform:rotate(16deg)}}
+    textarea{width:100%;background:#0d0d0d;border:1px solid #393939;border-radius:9px;padding:11px;color:white;font:inherit;resize:vertical}
+    .hchips{display:flex;gap:8px;flex-wrap:wrap}.hchip{width:auto;padding:8px 12px;border-radius:999px;font-size:14px}.hchip.on,.pl.on{border-color:var(--gold);color:var(--gold2);box-shadow:0 0 12px var(--glow)}.pl{width:auto}
+    .pprev{margin:14px 0;border-radius:18px;padding:20px 14px;text-align:center;color:#fff;position:relative;overflow:hidden;box-shadow:0 8px 26px rgba(0,0,0,.45)}.pprev .pe{font-size:46px;line-height:1.1;animation:bob 2.4s ease-in-out infinite}.pprev h4{margin:6px 0 2px;font-size:20px}.pprev .pbig{font-size:54px;font-weight:900;letter-spacing:1px;text-shadow:0 3px 14px rgba(0,0,0,.45)}.pprev small{color:#fff;opacity:.9}.pprev::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 40%,rgba(255,255,255,.22) 50%,transparent 60%);transform:translateX(-100%);animation:sweep 3.8s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-6px) scale(1.06)}}
+    .crow{display:flex;gap:8px;align-items:center;padding:10px;border:1px solid var(--tierline);background:var(--tierbg);border-radius:12px;margin-bottom:8px}.crow input[type=checkbox]{width:22px;height:22px;padding:0;flex:none}.crow .cinfo{flex:1;min-width:0}.crow .cinfo b{display:block;overflow:hidden;text-overflow:ellipsis}.crow button{width:auto;padding:8px 11px}
     .sk{position:relative;text-align:center;border-color:color-mix(in srgb,var(--g) 55%,#000);box-shadow:0 0 18px color-mix(in srgb,var(--g) 28%,transparent);transition:transform .25s}.sk:hover{transform:translateY(-3px)}.skon{outline:2px solid var(--g)}
     .sk .skp{font-size:17px;font-weight:800;color:var(--gold2)}.skprev{position:relative;height:118px;border-radius:14px;overflow:hidden;margin-bottom:10px}.skprev span{position:absolute;will-change:transform}
     .skprev::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 40%,rgba(255,255,255,.2) 50%,transparent 60%);transform:translateX(-100%);animation:sweep 3.6s ease-in-out infinite}
@@ -119,6 +124,7 @@
       <button data-page="skins">Skins</button>
       <button data-page="board"><span>Leaderboard</span><i class="dotm" id="boardDot"></i></button>
       <button data-page="timeline">Timeline</button>
+      <button data-page="customers">Customers</button>
       <button data-page="history">History</button>
     </nav>
     <main class="content">
@@ -130,6 +136,9 @@
           <div class="stat"><span>Redeemed Cards</span><strong id="redeemedCards">—</strong></div>
           <div class="stat"><span>Outstanding Value</span><strong id="outstandingValue">—</strong></div>
         </div>
+        <div class="panel phonecard" id="phonePanel"><h3><span class="ring">☎️</span> Customer Phone Book</h3><small>Save customer phones · send holiday offers like -$10 OFF</small>
+          <div class="row" style="margin-top:12px"><div class="field"><label>Name</label><input id="qcName" placeholder="Customer name"></div><div class="field"><label>Phone</label><input id="qcPhone" type="tel" placeholder="412-555-0123"></div><button id="qcAdd">Save</button></div>
+          <div class="row" style="justify-content:space-between;align-items:center;margin-top:12px"><b id="qcCount" style="color:var(--gold2)"></b><button id="qcOpen" class="secondary">Open phone book & send offers</button></div><div id="qcMsg" class="msg"></div></div>
         <div class="panel vipclick" id="vipPanel"><h3>Store VIP Progress</h3><div class="row" style="justify-content:space-between"><div><small>Current level</small><h2 id="vipLevel" style="color:var(--gold2);margin:3px 0">VIP 0</h2></div><div style="text-align:right"><small>Total lifetime XP</small><h2 id="vipXp" style="margin:3px 0">0 XP</h2></div></div><div class="bar"><div id="xpBar"></div></div><small id="nextTierText">Next level: 100 XP</small><br><small>Tap to view all 30 VIP levels →</small></div>
         <div class="panel"><h3>VIP Level Rules</h3><div id="tierSummary"></div></div>
       </section>
@@ -179,6 +188,25 @@
         <div id="tlBody"></div>
       </section>
 
+      <section id="page-customers" class="hidden">
+        <div class="heading"><div><h2>Customers</h2><small>Phone book · holiday offers by text message</small></div></div>
+        <div class="panel phonecard"><h3><span class="ring">☎️</span> Add customer</h3>
+          <div class="row"><div class="field"><label>Name</label><input id="cuName" placeholder="Customer name"></div><div class="field"><label>Phone</label><input id="cuPhone" type="tel" placeholder="412-555-0123"></div><button id="cuAdd">Save</button><button id="cuImport" class="secondary">Import phones from gift cards</button></div><div id="cuMsg" class="msg"></div></div>
+        <div class="panel"><h3>🎁 Holiday offer</h3>
+          <div id="hChips" class="hchips"></div>
+          <div class="row" style="margin-top:12px"><div class="field" style="max-width:150px"><label>Discount ($)</label><input id="pAmt" type="number" min="1" step="1" value="10"></div><div class="field"><label>Message language</label><div class="row" style="gap:6px"><button class="secondary pl on" data-l="en">English</button><button class="secondary pl" data-l="zh">中文</button></div></div></div>
+          <div id="pPrev" class="pprev"></div>
+          <label>Message (you can edit it)</label><textarea id="pText" rows="6"></textarea>
+        </div>
+        <div class="panel"><h3>Customer list</h3>
+          <div class="row"><div class="field"><input id="custSearch" placeholder="Search name / phone"></div></div>
+          <div class="row" style="margin-top:10px"><button class="secondary" id="selAll">Select all shown</button><button class="secondary" id="selNone">Clear selection</button><b id="selCount" style="color:var(--gold2);align-self:center"></b></div>
+          <div class="row" style="margin-top:10px"><button id="sendSel">📨 Send to selected</button><button id="sendAll">🚀 One-tap send to ALL</button><button class="secondary" id="sendGroup">👥 Group text (selected)</button></div>
+          <small class="muted">“Send” opens your Messages app with the text ready for each customer, one by one. Group text puts everyone in one chat (they can see each other).</small>
+          <div id="custBody" style="margin-top:12px"></div>
+        </div>
+      </section>
+
       <section id="page-history" class="hidden">
         <div class="heading"><div><h2>Transaction History</h2><small>Audit log · saved in the cloud</small></div><div class="row"><button id="exportBtn" class="secondary">Export backup</button><button id="importBtn" class="secondary">Import backup</button><input id="importFile" type="file" accept="application/json" class="hidden"></div></div>
         <div class="panel"><div class="tablewrap"><table><thead><tr><th>Date</th><th>Type</th><th>Details</th><th>Amount</th><th>By</th></tr></thead><tbody id="historyBody"></tbody></table></div></div>
@@ -191,6 +219,8 @@
 <div id="gcFx" class="hidden"></div>
 <button id="langBtn" class="langbtn secondary" title="Language / 语言">EN</button>
 <div id="modal" class="modal hidden"><div class="panel box"><h3 id="mTitle"></h3><p id="mText" class="muted"></p><input id="mInput" type="number" step=".01" min="0.01"><div class="row" style="margin-top:14px"><button id="mOk">Confirm</button><button id="mCancel" class="secondary">Cancel</button></div><div id="mMsg" class="msg"></div></div></div>
+<div id="cuModal" class="modal hidden"><div class="panel box"><h3>Edit customer</h3><label>Name</label><input id="cuEName"><label>Phone</label><input id="cuEPhone" type="tel"><div class="row" style="margin-top:14px"><button id="cuESave">Save</button><button id="cuECancel" class="secondary">Cancel</button></div><div id="cuEMsg" class="msg"></div></div></div>
+<div id="qModal" class="modal hidden"><div class="panel box" id="qBox"></div></div>
 <div id="editModal" class="modal hidden"><div class="panel box" style="max-height:92vh;overflow:auto"><h3>Edit gift card</h3>
 <label>Card number</label><input id="eCode">
 <label>Face value (USD)</label><input id="eFace" type="number" min="1" step=".01">
@@ -206,8 +236,8 @@ const SUPABASE_URL="https://wzwcitycwbtsgfxtiqxq.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_HuqLqKlLS2S7ZmGfBN3WTg_NwQ63mxt";
 // =====================================================================================================
 
-const blank=()=>({cards:[],settings:{lifetimeXp:0,coins:0,claimedLevels:[]},history:[],skins:{owned:[],equipped:null}});
-function norm(d){d=Object.assign(blank(),d);delete d.users;d.skins=Object.assign({owned:[],equipped:null},d.skins);if(!Array.isArray(d.skins.owned))d.skins.owned=[];return d}
+const blank=()=>({cards:[],settings:{lifetimeXp:0,coins:0,claimedLevels:[]},history:[],contacts:[],skins:{owned:[],equipped:null}});
+function norm(d){d=Object.assign(blank(),d);delete d.users;d.skins=Object.assign({owned:[],equipped:null},d.skins);if(!Array.isArray(d.skins.owned))d.skins.owned=[];if(!Array.isArray(d.contacts))d.contacts=[];return d}
 let data=blank(),currentUser=null,uid=null,ver=0;
 const sb=(window.supabase&&SUPABASE_URL.startsWith("https://"))?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
 /* load the latest cloud copy */
@@ -241,19 +271,20 @@ function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;",
 
 
 /* ---------- language (EN / 中文) ---------- */
-const ZH={"Timeline":"时间表","Look up what happened on any date":"按日期查询任意时间发生的记录","From":"从","To":"到","Type":"类型","Today":"今天","Yesterday":"昨天","Last 7 days":"最近 7 天","This month":"本月","All time":"全部时间","All types":"全部类型","Cards created":"新增礼品卡","Total redeemed":"核销总额","XP earned":"获得 XP","Coins spent":"花费金币","No records in this range.":"这个时间范围内没有记录。","Level up!":"升级啦！","Card fully used":"这张卡已用完","See you soon!":"下次见！","Edit":"修改","Edit gift card":"修改礼品卡","Email (optional)":"邮箱（选填）","Email customer":"发邮件给客户","Gift card updated.":"礼品卡已修改。","Face value cannot be less than the amount already used ({0}).":"面值不能低于已使用的金额（{0}）。","Edited {0}":"修改了 {0}","Edited gift card":"修改礼品卡","Gift card added":"礼品卡已添加","Leaderboard":"排行榜","Top users by VIP XP · daily rewards for the top 10":"按 VIP XP 排名 · 前 10 名每日有奖励","Daily Reward":"每日奖励","Claim reward":"领取奖励","Top 10":"前 10 名","Edit name":"修改名称","No ranked users yet.":"还没有上榜用户。","You are rank #{0}. Today's reward: {1} Coins":"你当前排名第 {0} 名，今日奖励：{1} 金币","Claimed today. Come back tomorrow!":"今日已领取，明天再来！","Your rank: #{0}":"你的排名：第 {0} 名","Reach the top 10 to earn daily Coins.":"进入前 10 名即可每天领取金币。","Earn XP by redeeming gift cards to join the leaderboard.":"核销礼品卡获得 XP 后即可上榜。","Leaderboard is not set up yet. Run leaderboard.sql in Supabase.":"排行榜尚未启用，请在 Supabase 运行 leaderboard.sql。","Daily rewards: #1 300 · #2 200 · #3 100 · #4–10 10 Coins each. Resets at midnight (US Eastern Time).":"每日奖励：第 1 名 300 · 第 2 名 200 · 第 3 名 100 · 第 4–10 名各 10 金币。每天美国东部时间 0 点重置。","(you)":"（我）","Display name":"显示名称","Shown on the leaderboard (max 20 characters).":"将显示在排行榜上（最多 20 个字符）。","Save":"保存","Enter a name.":"请输入名称。","Saved.":"已保存。","You are not in the top 10 yet.":"你还没有进入前 10 名。","Already claimed today.":"今天已经领取过了。","Claimed {0} Coins for rank #{1}!":"已领取第 {1} 名奖励：{0} 金币！","Leaderboard reward":"排行榜奖励","Leaderboard rank #{0} reward: +{1} Coins":"排行榜第 {0} 名奖励：+{1} 金币","Merry Christmas":"圣诞快乐","Red & white winter with falling snow, snowmen and gifts":"红白冬日风，飘落的雪花、雪人和礼物","Holiday":"节日","Tap a card to open details":"点击礼品卡展开查看详情","Used so far":"已使用","Created":"创建时间","Redemption history":"核销记录","No redemptions yet.":"还没有核销记录。","No gift cards yet.":"还没有礼品卡。","Redeemed. Store earned {0} XP.":"核销成功，店铺获得 {0} XP。","; +{0} XP":"；+{0} XP","VIP & Gift Card Portal": "VIP 与礼品卡系统", "Welcome back": "欢迎回来", "Sign in with your email and password. One account works on every device and website address, and your data is saved in the cloud. First time? Enter an email and password, then press Create account.": "用邮箱和密码登录。同一个账号可在任何设备和网址使用，数据保存在云端。第一次使用？输入邮箱和密码，然后点“创建账号”。", "Email": "邮箱", "Password": "密码", "Sign in": "登录", "Create account": "创建账号", "Forgot password?": "忘记密码？", "At least 6 characters": "至少 6 位", "Gift Card · VIP · Rewards Management": "礼品卡 · VIP · 奖励管理", "Sign out": "退出登录", "Dashboard": "总览", "Gift Cards": "礼品卡", "VIP & Rewards": "VIP 与奖励", "Coin Shop": "金币商城", "Skins": "皮肤", "History": "历史记录", "Store-wide account overview": "全店账户总览", "Total Gift Cards": "礼品卡总数", "Available Balance": "可用余额", "Redeemed Cards": "已核销卡数", "Outstanding Value": "未核销总额", "Store VIP Progress": "店铺 VIP 进度", "Current level": "当前等级", "Total lifetime XP": "累计 XP", "Tap to view all 30 VIP levels →": "点击查看全部 30 个 VIP 等级 →", "VIP Level Rules": "VIP 等级规则", "Gift Card Management": "礼品卡管理", "Create cards and securely redeem balances": "创建礼品卡并核销余额", "Create Gift Card": "创建礼品卡", "Card number": "卡号", "Face value (USD)": "面值（美元）", "Customer / note (optional)": "客户 / 备注（可选）", "Phone (optional)": "电话（可选）", "Customer name": "客户姓名", "e.g. 412-555-0123": "例如 412-555-0123", "Add Card": "添加礼品卡", "Search card / customer / phone": "搜索卡号 / 客户 / 电话", "Card Number": "卡号", "Customer / Note": "客户 / 备注", "Phone": "电话", "Original": "面值", "Balance": "余额", "Status": "状态", "Action": "操作", "Shared store account · XP is earned on every redemption": "全店共用账户 · 每次核销都会获得 XP", "Store VIP Account": "店铺 VIP 账户", "Current VIP": "当前 VIP", "Lifetime XP": "累计 XP", "Coin Balance": "金币余额", "Rewards Claimed": "已领取奖励", "VIP XP = gift card amount redeemed in USD. Every $1 redeemed earns 1 XP right away, including partial redemptions. VIP rewards are credited once per level.": "VIP XP = 已核销的礼品卡金额（美元）。每核销 $1 立即获得 1 XP，部分核销也会马上获得。每个等级的奖励只发放一次。", "VIP Milestones": "VIP 里程碑", "Level": "等级", "Lifetime XP required": "所需累计 XP", "Coin reward": "金币奖励", "Cosmetic skins only · each skin can be bought once · prices rise with each skin · Coins have no cash value": "仅限外观皮肤 · 每个皮肤只能购买一次 · 越往后价格越高 · 金币没有现金价值", "Store Coin Wallet": "店铺金币钱包", "Coins are internal website points. They cannot be exchanged for cash, refunds, gift card value, or services.": "金币是网站内部积分，不能兑换现金、退款、礼品卡金额或服务。", "Cosmetic Catalogue": "皮肤目录", "Skin Manager": "皮肤管理", "Equip or unequip the skins you own · applies to the whole store": "装备或卸下你拥有的皮肤 · 对整个店铺生效", "Currently Equipped": "当前装备", "My Skins": "我的皮肤", "Transaction History": "交易记录", "Audit log · saved in the cloud": "操作记录 · 保存在云端", "Export backup": "导出备份", "Import backup": "导入备份", "Date": "时间", "Type": "类型", "Details": "详情", "Amount": "金额", "By": "操作人", "Danger Zone": "危险操作", "Delete all gift cards, XP, coins, skins and history from the cloud, on every device. Everything starts fresh like a new account (your login stays). This cannot be undone — export a backup first if you might need the data.": "从云端删除所有礼品卡、XP、金币、皮肤和历史记录（所有设备同步清除），一切像新账号一样重新开始（登录账号保留）。此操作无法撤销，如需保留数据请先导出备份。", "Clear all data": "清除所有数据", "Cancel": "取消", "Confirm": "确认", "Redeem": "核销", "Redeem gift card": "核销礼品卡", "Enter amount to redeem (remaining {0})": "输入核销金额（剩余 {0}）", "Purchase": "购买", "Owned": "已拥有", "Equip": "装备", "Equipped": "已装备", "Unequip": "卸下", "Default (Original)": "默认（原始）", "No effects": "无特效", "Available": "可用", "Redeemed": "已核销", "Reached": "已达成", "Pending": "未达成", "Coins": "金币", "Max level reached": "已达到最高等级", "{0} XP to {1}": "距离 {1} 还差 {0} XP", "You don't own any skins yet. Buy one in the Coin Shop.": "你还没有任何皮肤，请到金币商城购买。", "Purchase successful. Equip it in the Skins page.": "购买成功，请到“皮肤”页面装备。", "Setup needed: fill in SUPABASE_URL and SUPABASE_ANON_KEY at the top of index.html.": "需要设置：请在 index.html 开头填写 SUPABASE_URL 和 SUPABASE_ANON_KEY。", "Signing in…": "登录中…", "Enter a valid email.": "请输入有效的邮箱。", "Password must be at least 6 characters.": "密码至少 6 位。", "Creating account…": "正在创建账号…", "Account created. Check your email to confirm it, then sign in.": "账号已创建。请到邮箱确认后再登录。", "Enter your email first, then press Forgot password.": "请先输入邮箱，再点“忘记密码”。", "If this email is registered, a password reset link has been sent.": "如果该邮箱已注册，重置密码链接已发送。", "Set a new password": "设置新密码", "Enter a new password (at least 6 characters).": "请输入新密码（至少 6 位）。", "Save password": "保存密码", "Password updated.": "密码已更新。", "Could not load data: {0}": "无法加载数据：{0}", "Data was changed on another device. Please try again.": "数据已在另一台设备上被修改，请重试。", "Could not create your data row. Did you run setup.sql?": "无法创建数据行，请确认已运行 setup.sql。", "Invalid login credentials": "邮箱或密码错误", "User already registered": "该邮箱已注册，请直接登录", "Email not confirmed": "邮箱尚未确认", "email rate limit exceeded": "邮件发送次数过多，请稍后再试", "Invalid path specified in request URL": "请求网址路径无效，请检查 SUPABASE_URL", "Enter a valid card number.": "请输入有效的卡号。", "This gift card number already exists.": "该礼品卡号已存在。", "Gift card not found.": "找不到该礼品卡。", "This card has already been fully redeemed.": "这张卡已全部核销。", "Redemption exceeds the remaining balance.": "核销金额超过剩余余额。", "Amount must be greater than zero with up to 2 decimals.": "金额必须大于 0，最多两位小数。", "This skin is not valid.": "该皮肤无效。", "You already own this skin.": "你已拥有这个皮肤。", "Not enough Coins.": "金币不足。", "Enter a valid phone number.": "请输入有效的电话号码。", "Gift card created successfully.": "礼品卡创建成功。", "Card fully redeemed. Store earned {0} XP.": "礼品卡已全部核销，店铺获得 {0} XP。", "Partial redemption saved.": "部分核销已保存。", "Clear all data?": "确定清除所有数据？", "Yes, clear everything": "是，全部清除", "This permanently deletes ALL gift cards, XP, coins, skins and history from the cloud, on every device. Your login stays and you start fresh like a new account. This cannot be undone. Export a backup first if you might need it.": "这将永久删除云端所有礼品卡、XP、金币、皮肤和历史记录，所有设备同步清除。登录账号保留，一切像新账号一样重新开始。此操作无法撤销，如需保留请先导出备份。", "All data cleared. Starting fresh.": "数据已全部清除，重新开始。", "Invalid backup file.": "备份文件无效。", "Replace all current data with this backup?": "用这个备份替换当前所有数据？", "Replace": "替换", "Backup imported.": "备份已导入。", "Card created": "创建礼品卡", "Card redeemed": "核销礼品卡", "Skin purchased": "购买皮肤", "Created {0}": "创建 {0}", "{0}: redeemed ${1}": "{0}：核销 ${1}", "; completed, +{0} XP": "；已全部核销，+{0} XP", "Classic": "经典", "Cute": "可爱", "Dark": "暗黑", "Gold Button Skin": "金色按钮", "Emerald Number Theme": "翡翠主题", "Midnight UI Theme": "午夜星空", "Royal Gold Theme": "皇家金紫", "Sakura Blossom": "樱花飘落", "Bubble Tea Pink": "粉色奶茶", "Kitty Paws": "猫咪爪印", "Starry Candy": "星星糖果", "Blood Moon": "血月", "Gothic Bat Night": "哥特蝙蝠夜", "Neon Cyber Night": "霓虹赛博夜", "Haunted Mist": "鬼魅迷雾", "Shimmering gold buttons": "闪耀的金色按钮", "Emerald green with sparkling gems": "翡翠绿与闪烁宝石", "Deep blue night with twinkling stars": "深蓝夜空与闪烁星星", "Purple & gold, glowing panels, rising crowns": "紫金配色、发光面板、升起的皇冠", "Soft pink, round corners, falling petals": "柔和粉色、圆润边角、飘落花瓣", "Milk-tea colours with floating bubbles": "奶茶配色与漂浮泡泡", "Lavender dream with floating paws & kitties": "薰衣草梦境与漂浮的爪印和小猫", "Mint & candy sparkles with twinkling stars": "薄荷糖果色与闪烁星星", "Crimson glow, heartbeat logo, rising embers": "猩红光晕、心跳 Logo、升起的火星", "Violet night with bats flying across": "紫色夜空与飞过的蝙蝠", "Pulsing neon borders and glowing text": "脉动霓虹边框与发光文字", "Drifting fog and floating ghosts": "飘动的雾气与漂浮的幽灵"};
+const ZH={"Customers":"客人","Customer Phone Book":"客人电话簿","Save customer phones · send holiday offers like -$10 OFF":"保存客人电话 · 节日发送 -$10 优惠短信","Customer name":"客人名字","Phone":"电话","Name":"名字","Save":"保存","Open phone book & send offers":"打开电话簿并发送优惠","Phone book · holiday offers by text message":"电话簿 · 节日短信优惠","Add customer":"添加客人","Import phones from gift cards":"从礼品卡导入电话","🎁 Holiday offer":"🎁 节日优惠","Discount ($)":"优惠金额（$）","Message language":"短信语言","Message (you can edit it)":"短信内容（可修改）","Customer list":"客人列表","Search name / phone":"搜索名字 / 电话","Select all shown":"全选当前显示","Clear selection":"取消选择","📨 Send to selected":"📨 发送给已选客人","🚀 One-tap send to ALL":"🚀 一键发送给全部","👥 Group text (selected)":"👥 群发一条（已选）","“Send” opens your Messages app with the text ready for each customer, one by one. Group text puts everyone in one chat (they can see each other).":"“发送”会逐个客人打开短信 App 并填好内容，每位客人收到的是单独短信。群发会把所有人放在同一个群聊里（他们能互相看到）。","Edit customer":"修改客人","Auto":"自动","today":"今天","{0} customers saved":"已保存 {0} 位客人","{0} selected":"已选 {0} 位","(no name)":"（无名字）","Send":"发送","No matching customers.":"没有匹配的客人。","No customers yet. Add the first one above.":"还没有客人，请先在上面添加。","Showing the first 300 — use search to find others.":"只显示前 300 位，请用搜索查找其他人。","All done!":"全部完成！","{0} messages opened.":"已打开 {0} 条短信。","Close":"关闭","Open message":"打开短信","Skip":"跳过","After sending, come back here and tap Open message for the next customer.":"发送后回到这里，点“打开短信”发给下一位客人。","Select at least one customer.":"请至少选择一位客人。","Message is empty.":"短信内容为空。","Enter a valid phone number.":"请输入有效的电话号码。","This phone number is already saved.":"这个电话已经保存过了。","Saved ✔":"已保存 ✔","Imported {0} customers":"已导入 {0} 位客人","Customer not found.":"找不到这位客人。","Delete this customer?":"删除这位客人？","Delete":"删除","Send to ALL customers?":"发送给全部客人？","You will go through {0} customers, one tap each.":"将逐个处理 {0} 位客人，每位点一下。","Start":"开始","Timeline":"时间表","Look up what happened on any date":"按日期查询任意时间发生的记录","From":"从","To":"到","Type":"类型","Today":"今天","Yesterday":"昨天","Last 7 days":"最近 7 天","This month":"本月","All time":"全部时间","All types":"全部类型","Cards created":"新增礼品卡","Total redeemed":"核销总额","XP earned":"获得 XP","Coins spent":"花费金币","No records in this range.":"这个时间范围内没有记录。","Level up!":"升级啦！","Card fully used":"这张卡已用完","See you soon!":"下次见！","Edit":"修改","Edit gift card":"修改礼品卡","Email (optional)":"邮箱（选填）","Email customer":"发邮件给客户","Gift card updated.":"礼品卡已修改。","Face value cannot be less than the amount already used ({0}).":"面值不能低于已使用的金额（{0}）。","Edited {0}":"修改了 {0}","Edited gift card":"修改礼品卡","Gift card added":"礼品卡已添加","Leaderboard":"排行榜","Top users by VIP XP · daily rewards for the top 10":"按 VIP XP 排名 · 前 10 名每日有奖励","Daily Reward":"每日奖励","Claim reward":"领取奖励","Top 10":"前 10 名","Edit name":"修改名称","No ranked users yet.":"还没有上榜用户。","You are rank #{0}. Today's reward: {1} Coins":"你当前排名第 {0} 名，今日奖励：{1} 金币","Claimed today. Come back tomorrow!":"今日已领取，明天再来！","Your rank: #{0}":"你的排名：第 {0} 名","Reach the top 10 to earn daily Coins.":"进入前 10 名即可每天领取金币。","Earn XP by redeeming gift cards to join the leaderboard.":"核销礼品卡获得 XP 后即可上榜。","Leaderboard is not set up yet. Run leaderboard.sql in Supabase.":"排行榜尚未启用，请在 Supabase 运行 leaderboard.sql。","Daily rewards: #1 300 · #2 200 · #3 100 · #4–10 10 Coins each. Resets at midnight (US Eastern Time).":"每日奖励：第 1 名 300 · 第 2 名 200 · 第 3 名 100 · 第 4–10 名各 10 金币。每天美国东部时间 0 点重置。","(you)":"（我）","Display name":"显示名称","Shown on the leaderboard (max 20 characters).":"将显示在排行榜上（最多 20 个字符）。","Save":"保存","Enter a name.":"请输入名称。","Saved.":"已保存。","You are not in the top 10 yet.":"你还没有进入前 10 名。","Already claimed today.":"今天已经领取过了。","Claimed {0} Coins for rank #{1}!":"已领取第 {1} 名奖励：{0} 金币！","Leaderboard reward":"排行榜奖励","Leaderboard rank #{0} reward: +{1} Coins":"排行榜第 {0} 名奖励：+{1} 金币","Merry Christmas":"圣诞快乐","Red & white winter with falling snow, snowmen and gifts":"红白冬日风，飘落的雪花、雪人和礼物","Holiday":"节日","Tap a card to open details":"点击礼品卡展开查看详情","Used so far":"已使用","Created":"创建时间","Redemption history":"核销记录","No redemptions yet.":"还没有核销记录。","No gift cards yet.":"还没有礼品卡。","Redeemed. Store earned {0} XP.":"核销成功，店铺获得 {0} XP。","; +{0} XP":"；+{0} XP","VIP & Gift Card Portal": "VIP 与礼品卡系统", "Welcome back": "欢迎回来", "Sign in with your email and password. One account works on every device and website address, and your data is saved in the cloud. First time? Enter an email and password, then press Create account.": "用邮箱和密码登录。同一个账号可在任何设备和网址使用，数据保存在云端。第一次使用？输入邮箱和密码，然后点“创建账号”。", "Email": "邮箱", "Password": "密码", "Sign in": "登录", "Create account": "创建账号", "Forgot password?": "忘记密码？", "At least 6 characters": "至少 6 位", "Gift Card · VIP · Rewards Management": "礼品卡 · VIP · 奖励管理", "Sign out": "退出登录", "Dashboard": "总览", "Gift Cards": "礼品卡", "VIP & Rewards": "VIP 与奖励", "Coin Shop": "金币商城", "Skins": "皮肤", "History": "历史记录", "Store-wide account overview": "全店账户总览", "Total Gift Cards": "礼品卡总数", "Available Balance": "可用余额", "Redeemed Cards": "已核销卡数", "Outstanding Value": "未核销总额", "Store VIP Progress": "店铺 VIP 进度", "Current level": "当前等级", "Total lifetime XP": "累计 XP", "Tap to view all 30 VIP levels →": "点击查看全部 30 个 VIP 等级 →", "VIP Level Rules": "VIP 等级规则", "Gift Card Management": "礼品卡管理", "Create cards and securely redeem balances": "创建礼品卡并核销余额", "Create Gift Card": "创建礼品卡", "Card number": "卡号", "Face value (USD)": "面值（美元）", "Customer / note (optional)": "客户 / 备注（可选）", "Phone (optional)": "电话（可选）", "Customer name": "客户姓名", "e.g. 412-555-0123": "例如 412-555-0123", "Add Card": "添加礼品卡", "Search card / customer / phone": "搜索卡号 / 客户 / 电话", "Card Number": "卡号", "Customer / Note": "客户 / 备注", "Phone": "电话", "Original": "面值", "Balance": "余额", "Status": "状态", "Action": "操作", "Shared store account · XP is earned on every redemption": "全店共用账户 · 每次核销都会获得 XP", "Store VIP Account": "店铺 VIP 账户", "Current VIP": "当前 VIP", "Lifetime XP": "累计 XP", "Coin Balance": "金币余额", "Rewards Claimed": "已领取奖励", "VIP XP = gift card amount redeemed in USD. Every $1 redeemed earns 1 XP right away, including partial redemptions. VIP rewards are credited once per level.": "VIP XP = 已核销的礼品卡金额（美元）。每核销 $1 立即获得 1 XP，部分核销也会马上获得。每个等级的奖励只发放一次。", "VIP Milestones": "VIP 里程碑", "Level": "等级", "Lifetime XP required": "所需累计 XP", "Coin reward": "金币奖励", "Cosmetic skins only · each skin can be bought once · prices rise with each skin · Coins have no cash value": "仅限外观皮肤 · 每个皮肤只能购买一次 · 越往后价格越高 · 金币没有现金价值", "Store Coin Wallet": "店铺金币钱包", "Coins are internal website points. They cannot be exchanged for cash, refunds, gift card value, or services.": "金币是网站内部积分，不能兑换现金、退款、礼品卡金额或服务。", "Cosmetic Catalogue": "皮肤目录", "Skin Manager": "皮肤管理", "Equip or unequip the skins you own · applies to the whole store": "装备或卸下你拥有的皮肤 · 对整个店铺生效", "Currently Equipped": "当前装备", "My Skins": "我的皮肤", "Transaction History": "交易记录", "Audit log · saved in the cloud": "操作记录 · 保存在云端", "Export backup": "导出备份", "Import backup": "导入备份", "Date": "时间", "Type": "类型", "Details": "详情", "Amount": "金额", "By": "操作人", "Danger Zone": "危险操作", "Delete all gift cards, XP, coins, skins and history from the cloud, on every device. Everything starts fresh like a new account (your login stays). This cannot be undone — export a backup first if you might need the data.": "从云端删除所有礼品卡、XP、金币、皮肤和历史记录（所有设备同步清除），一切像新账号一样重新开始（登录账号保留）。此操作无法撤销，如需保留数据请先导出备份。", "Clear all data": "清除所有数据", "Cancel": "取消", "Confirm": "确认", "Redeem": "核销", "Redeem gift card": "核销礼品卡", "Enter amount to redeem (remaining {0})": "输入核销金额（剩余 {0}）", "Purchase": "购买", "Owned": "已拥有", "Equip": "装备", "Equipped": "已装备", "Unequip": "卸下", "Default (Original)": "默认（原始）", "No effects": "无特效", "Available": "可用", "Redeemed": "已核销", "Reached": "已达成", "Pending": "未达成", "Coins": "金币", "Max level reached": "已达到最高等级", "{0} XP to {1}": "距离 {1} 还差 {0} XP", "You don't own any skins yet. Buy one in the Coin Shop.": "你还没有任何皮肤，请到金币商城购买。", "Purchase successful. Equip it in the Skins page.": "购买成功，请到“皮肤”页面装备。", "Setup needed: fill in SUPABASE_URL and SUPABASE_ANON_KEY at the top of index.html.": "需要设置：请在 index.html 开头填写 SUPABASE_URL 和 SUPABASE_ANON_KEY。", "Signing in…": "登录中…", "Enter a valid email.": "请输入有效的邮箱。", "Password must be at least 6 characters.": "密码至少 6 位。", "Creating account…": "正在创建账号…", "Account created. Check your email to confirm it, then sign in.": "账号已创建。请到邮箱确认后再登录。", "Enter your email first, then press Forgot password.": "请先输入邮箱，再点“忘记密码”。", "If this email is registered, a password reset link has been sent.": "如果该邮箱已注册，重置密码链接已发送。", "Set a new password": "设置新密码", "Enter a new password (at least 6 characters).": "请输入新密码（至少 6 位）。", "Save password": "保存密码", "Password updated.": "密码已更新。", "Could not load data: {0}": "无法加载数据：{0}", "Data was changed on another device. Please try again.": "数据已在另一台设备上被修改，请重试。", "Could not create your data row. Did you run setup.sql?": "无法创建数据行，请确认已运行 setup.sql。", "Invalid login credentials": "邮箱或密码错误", "User already registered": "该邮箱已注册，请直接登录", "Email not confirmed": "邮箱尚未确认", "email rate limit exceeded": "邮件发送次数过多，请稍后再试", "Invalid path specified in request URL": "请求网址路径无效，请检查 SUPABASE_URL", "Enter a valid card number.": "请输入有效的卡号。", "This gift card number already exists.": "该礼品卡号已存在。", "Gift card not found.": "找不到该礼品卡。", "This card has already been fully redeemed.": "这张卡已全部核销。", "Redemption exceeds the remaining balance.": "核销金额超过剩余余额。", "Amount must be greater than zero with up to 2 decimals.": "金额必须大于 0，最多两位小数。", "This skin is not valid.": "该皮肤无效。", "You already own this skin.": "你已拥有这个皮肤。", "Not enough Coins.": "金币不足。", "Enter a valid phone number.": "请输入有效的电话号码。", "Gift card created successfully.": "礼品卡创建成功。", "Card fully redeemed. Store earned {0} XP.": "礼品卡已全部核销，店铺获得 {0} XP。", "Partial redemption saved.": "部分核销已保存。", "Clear all data?": "确定清除所有数据？", "Yes, clear everything": "是，全部清除", "This permanently deletes ALL gift cards, XP, coins, skins and history from the cloud, on every device. Your login stays and you start fresh like a new account. This cannot be undone. Export a backup first if you might need it.": "这将永久删除云端所有礼品卡、XP、金币、皮肤和历史记录，所有设备同步清除。登录账号保留，一切像新账号一样重新开始。此操作无法撤销，如需保留请先导出备份。", "All data cleared. Starting fresh.": "数据已全部清除，重新开始。", "Invalid backup file.": "备份文件无效。", "Replace all current data with this backup?": "用这个备份替换当前所有数据？", "Replace": "替换", "Backup imported.": "备份已导入。", "Card created": "创建礼品卡", "Card redeemed": "核销礼品卡", "Skin purchased": "购买皮肤", "Created {0}": "创建 {0}", "{0}: redeemed ${1}": "{0}：核销 ${1}", "; completed, +{0} XP": "；已全部核销，+{0} XP", "Classic": "经典", "Cute": "可爱", "Dark": "暗黑", "Gold Button Skin": "金色按钮", "Emerald Number Theme": "翡翠主题", "Midnight UI Theme": "午夜星空", "Royal Gold Theme": "皇家金紫", "Sakura Blossom": "樱花飘落", "Bubble Tea Pink": "粉色奶茶", "Kitty Paws": "猫咪爪印", "Starry Candy": "星星糖果", "Blood Moon": "血月", "Gothic Bat Night": "哥特蝙蝠夜", "Neon Cyber Night": "霓虹赛博夜", "Haunted Mist": "鬼魅迷雾", "Shimmering gold buttons": "闪耀的金色按钮", "Emerald green with sparkling gems": "翡翠绿与闪烁宝石", "Deep blue night with twinkling stars": "深蓝夜空与闪烁星星", "Purple & gold, glowing panels, rising crowns": "紫金配色、发光面板、升起的皇冠", "Soft pink, round corners, falling petals": "柔和粉色、圆润边角、飘落花瓣", "Milk-tea colours with floating bubbles": "奶茶配色与漂浮泡泡", "Lavender dream with floating paws & kitties": "薰衣草梦境与漂浮的爪印和小猫", "Mint & candy sparkles with twinkling stars": "薄荷糖果色与闪烁星星", "Crimson glow, heartbeat logo, rising embers": "猩红光晕、心跳 Logo、升起的火星", "Violet night with bats flying across": "紫色夜空与飞过的蝙蝠", "Pulsing neon borders and glowing text": "脉动霓虹边框与发光文字", "Drifting fog and floating ghosts": "飘动的雾气与漂浮的幽灵"};
 let lang=(()=>{try{return localStorage.getItem("amings_lang")}catch(e){return null}})()||"zh";
 const t=(k,...a)=>{let r=(lang==="zh"&&ZH[k])||k;a.forEach((v,i)=>{r=r.split("{"+i+"}").join(v)});return r};
-const NOTR=new Set(["mTitle","mText","mMsg","mOk","toast","authMsg","cardMsg","userEmail","totalCards","availableValue","redeemedCards","outstandingValue","vipLevel","vipXp","vipLevel2","vipXp2","coinBalance","shopCoins","claimedRewards","nextTierText","equippedName","equippedHint","langBtn","boardDot","eMsg"]);
+const NOTR=new Set(["qcCount","selCount","qcMsg","cuMsg","cuEMsg","pText","mTitle","mText","mMsg","mOk","toast","authMsg","cardMsg","userEmail","totalCards","availableValue","redeemedCards","outstandingValue","vipLevel","vipXp","vipLevel2","vipXp2","coinBalance","shopCoins","claimedRewards","nextTierText","equippedName","equippedHint","langBtn","boardDot","eMsg"]);
 function applyLang(){
   document.documentElement.lang=lang==="zh"?"zh-CN":"en";
   document.querySelectorAll("body *").forEach(e=>{
-    if(e.children.length||(e.id&&NOTR.has(e.id))||e.closest("#shopItems,#skinList,#cardsBody,#historyBody,#vipMilestones,#tierSummary,#boardBody,#tlBody"))return;
+    if(e.children.length||(e.id&&NOTR.has(e.id))||e.closest("#shopItems,#skinList,#cardsBody,#historyBody,#vipMilestones,#tierSummary,#boardBody,#tlBody,#custBody,#pPrev,#hChips,#qBox"))return;
     if(e.dataset.en===undefined)e.dataset.en=e.textContent;
     if(e.dataset.en.trim())e.textContent=t(e.dataset.en);
   });
   document.querySelectorAll("[placeholder]").forEach(e=>{if(e.dataset.enph===undefined)e.dataset.enph=e.getAttribute("placeholder");e.setAttribute("placeholder",t(e.dataset.enph))});
   $("langBtn").textContent=lang==="zh"?"EN":"中";
+  try{renderPromo();renderContacts()}catch(e){}
 }
 
 /* ---------- in-page dialogs (browsers may block alert/prompt) ---------- */
@@ -474,6 +505,124 @@ function fxRedeem(g){
 }
 
 
+/* ---------- customers (phone book) + holiday offers by text message ---------- */
+const digits=p=>String(p||"").replace(/\D/g,""),last10=p=>digits(p).slice(-10);
+const cuid=()=>"c"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const PH_RE=/^[0-9+()\-.\s]{7,20}$/;
+const isIOS=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+function smsNum(p){const d=digits(p);if(String(p).trim().startsWith("+"))return "+"+d;if(d.length===10)return "+1"+d;if(d.length===11&&d[0]==="1")return "+"+d;return d}
+const smsUrl=(nums,body)=>"sms:"+nums.join(",")+(isIOS?"&":"?")+"body="+encodeURIComponent(body);
+const selC=new Set();
+function checkContact(name,phone){if(!phone||!PH_RE.test(phone)||digits(phone).length<7)throw new Error("Enter a valid phone number.")}
+async function addContact(name,phone){
+  checkContact(name,phone);
+  return mutate(()=>{if(data.contacts.some(c=>last10(c.phone)===last10(phone)))throw new Error("This phone number is already saved.");data.contacts.push({id:cuid(),name:name||"",phone,createdAt:new Date().toISOString()})});
+}
+/* US holidays */
+const nth=(y,m,dow,n)=>new Date(y,m,1+((dow-new Date(y,m,1).getDay()+7)%7)+(n-1)*7);
+const lastDow=(y,m,dow)=>{const d=new Date(y,m+1,0);return new Date(y,m,d.getDate()-((d.getDay()-dow+7)%7))};
+function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da)}
+const LNY={2026:[1,17],2027:[1,6],2028:[0,26],2029:[1,13],2030:[1,3],2031:[0,23]};
+const HOLS=[
+ {id:"newyear",e:"🎆",en:"Happy New Year!",zh:"新年快乐！",n:"New Year",nz:"元旦",c:["#1b2a6b","#d4af37"],d:y=>new Date(y,0,1)},
+ {id:"lunar",e:"🧧",en:"Happy Lunar New Year!",zh:"春节快乐，恭喜发财！",n:"Lunar New Year",nz:"春节",c:["#c8102e","#f5c542"],d:y=>LNY[y]?new Date(y,LNY[y][0],LNY[y][1]):null},
+ {id:"valentine",e:"💝",en:"Happy Valentine's Day!",zh:"情人节快乐！",n:"Valentine's Day",nz:"情人节",c:["#c2185b","#ff6f91"],d:y=>new Date(y,1,14)},
+ {id:"stpat",e:"☘️",en:"Happy St. Patrick's Day!",zh:"圣帕特里克节快乐！",n:"St. Patrick's Day",nz:"圣帕特里克节",c:["#0b6e2e","#7ed957"],d:y=>new Date(y,2,17)},
+ {id:"easter",e:"🐣",en:"Happy Easter!",zh:"复活节快乐！",n:"Easter",nz:"复活节",c:["#8e6bd1","#ffb3d9"],d:easter},
+ {id:"mother",e:"💐",en:"Happy Mother's Day!",zh:"母亲节快乐！",n:"Mother's Day",nz:"母亲节",c:["#d63384","#ffb3c7"],d:y=>nth(y,4,0,2)},
+ {id:"memorial",e:"🇺🇸",en:"Memorial Day Special",zh:"阵亡将士纪念日优惠",n:"Memorial Day",nz:"阵亡将士纪念日",c:["#1f3a93","#c8102e"],d:y=>lastDow(y,4,1)},
+ {id:"father",e:"👔",en:"Happy Father's Day!",zh:"父亲节快乐！",n:"Father's Day",nz:"父亲节",c:["#1e5aa8","#6ec1ff"],d:y=>nth(y,5,0,3)},
+ {id:"july4",e:"🎇",en:"Happy 4th of July!",zh:"独立日快乐！",n:"July 4th",nz:"独立日",c:["#1f3a93","#c8102e"],d:y=>new Date(y,6,4)},
+ {id:"labor",e:"🛠️",en:"Labor Day Special",zh:"劳动节优惠",n:"Labor Day",nz:"劳动节",c:["#b45309","#f59e0b"],d:y=>nth(y,8,1,1)},
+ {id:"halloween",e:"🎃",en:"Happy Halloween!",zh:"万圣节快乐！",n:"Halloween",nz:"万圣节",c:["#ff7518","#2b1055"],d:y=>new Date(y,9,31)},
+ {id:"thanks",e:"🦃",en:"Happy Thanksgiving!",zh:"感恩节快乐！",n:"Thanksgiving",nz:"感恩节",c:["#b45309","#7c2d12"],d:y=>nth(y,10,4,4)},
+ {id:"blackfri",e:"🛍️",en:"Black Friday Deal!",zh:"黑色星期五特惠！",n:"Black Friday",nz:"黑色星期五",c:["#111111","#f5c542"],d:y=>{const d=nth(y,10,4,4);return new Date(y,10,d.getDate()+1)}},
+ {id:"xmas",e:"🎄",en:"Merry Christmas!",zh:"圣诞快乐！",n:"Christmas",nz:"圣诞节",c:["#c8102e","#14532d"],d:y=>new Date(y,11,25)},
+ {id:"custom",e:"💆",en:"Special Offer!",zh:"特别优惠！",n:"Any day",nz:"任意日子",c:["#d6b56d","#5a4a1c"],d:()=>null}
+];
+const pr={hol:"auto",lang:"en",edited:false};
+function autoHol(){
+  const now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());let best=null,bd=1e12;
+  HOLS.forEach(h=>{[t0.getFullYear(),t0.getFullYear()+1].forEach(y=>{const d=h.d(y);if(!d)return;const diff=d-t0;if(diff>=0&&diff<bd){bd=diff;best=h}})});
+  return {h:best||HOLS[HOLS.length-1],days:Math.round(bd/864e5)};
+}
+const curHol=()=>pr.hol==="auto"?autoHol().h:HOLS.find(h=>h.id===pr.hol)||HOLS[0];
+const amtNow=()=>{const a=Math.round(Number($("pAmt").value));return a>0?a:10};
+function promoText(){
+  const h=curHol(),a=amtNow();
+  return pr.lang==="zh"?`{hi}${h.e} ${h.zh} ${h.e}\n\n🎁 阿明按摩 立减 -$${a}！\n到店出示此短信，即可享受 $${a} 优惠。💆\n期待您的光临！`
+   :`{hi}${h.e} ${h.en} ${h.e}\n\n🎁 -$${a} OFF at Aming's Massage 阿明按摩!\nShow this text when you visit and enjoy $${a} off your massage. 💆\nWe look forward to seeing you!`;
+}
+function personalize(txt,name){
+  const nm=(name||"").trim(),zh=pr.lang==="zh";
+  return txt.split("{hi}").join(nm?(zh?`${nm}，您好！\n`:`Hi ${nm}!\n`):(zh?"您好！\n":"Hi!\n"));
+}
+function buildPromo(){pr.edited=false;$("pText").value=promoText();renderPromo()}
+function renderPromo(){
+  if(!$("hChips"))return;
+  const zh=lang==="zh",au=autoHol();
+  $("hChips").innerHTML=`<button class="secondary hchip${pr.hol==="auto"?" on":""}" data-h="auto">✨ ${t("Auto")}: ${au.h.e} ${zh?au.h.nz:au.h.n} ${au.days===0?t("today"):zh?`${au.days}天后`:`in ${au.days}d`}</button>`+
+    HOLS.map(h=>`<button class="secondary hchip${pr.hol===h.id?" on":""}" data-h="${h.id}">${h.e} ${zh?h.nz:h.n}</button>`).join("");
+  const h=curHol(),a=amtNow();
+  $("pPrev").style.background=`linear-gradient(135deg,${h.c[0]},${h.c[1]})`;
+  $("pPrev").innerHTML=`<div class="pe">${h.e}</div><h4>${esc(pr.lang==="zh"?h.zh:h.en)}</h4><div class="pbig">-$${a} OFF</div><small>Aming's Massage 阿明按摩</small>`;
+  document.querySelectorAll(".pl").forEach(b=>b.classList.toggle("on",b.dataset.l===pr.lang));
+}
+function renderContacts(){
+  if(!$("custBody"))return;
+  const all=data.contacts;$("qcCount").textContent="☎️ "+t("{0} customers saved",all.length);
+  [...selC].forEach(id=>{if(!all.some(c=>c.id===id))selC.delete(id)});
+  const q=($("custSearch").value||"").trim().toLowerCase(),qd=digits(q);
+  const L=all.filter(c=>!q||c.name.toLowerCase().includes(q)||(qd&&digits(c.phone).includes(qd))).sort((a,b)=>(a.name?0:1)-(b.name?0:1)||a.name.localeCompare(b.name));
+  renderContacts.shown=L.slice(0,300);
+  $("custBody").innerHTML=(L.length?renderContacts.shown.map(c=>`<div class="crow"><input type="checkbox" data-id="${esc(c.id)}"${selC.has(c.id)?" checked":""}><div class="cinfo"><b>${esc(c.name||t("(no name)"))}</b><small class="muted">${esc(c.phone)}</small></div><button data-act="send" data-id="${esc(c.id)}" title="${t("Send")}">📩</button><button class="secondary" data-act="edit" data-id="${esc(c.id)}">✏️</button><button class="secondary" data-act="del" data-id="${esc(c.id)}">🗑</button></div>`).join(""):`<p class="muted">${t(all.length?"No matching customers.":"No customers yet. Add the first one above.")}</p>`)+(L.length>300?`<p class="muted">${t("Showing the first 300 — use search to find others.")}</p>`:"");
+  $("selCount").textContent=t("{0} selected",selC.size);
+}
+/* sending: one tap per customer (each gets a private text) */
+let Q=null;
+function qRender(){
+  const box=$("qBox");
+  if(!Q||Q.i>=Q.list.length){const n=Q?Q.list.length:0;box.innerHTML=`<h3>🎉 ${t("All done!")}</h3><p class="muted">${t("{0} messages opened.",n)}</p><button id="qClose">${t("Close")}</button>`;$("qClose").onclick=()=>$("qModal").classList.add("hidden");return}
+  const c=Q.list[Q.i],txt=personalize($("pText").value,c.name);
+  box.innerHTML=`<h3>📨 ${Q.i+1} / ${Q.list.length}</h3><div class="bar"><div style="width:${Math.round(Q.i/Q.list.length*100)}%"></div></div><p><b>${esc(c.name||t("(no name)"))}</b><br><span class="muted">${esc(c.phone)}</span></p><div class="pprev" style="background:linear-gradient(135deg,${curHol().c[0]},${curHol().c[1]});text-align:left;font-size:14px;white-space:pre-wrap">${esc(txt)}</div><div class="row"><button id="qGo">📨 ${t("Open message")}</button><button class="secondary" id="qSkip">${t("Skip")}</button><button class="secondary" id="qClose">${t("Close")}</button></div><small class="muted">${t("After sending, come back here and tap Open message for the next customer.")}</small>`;
+  $("qGo").onclick=()=>{const u=smsUrl([smsNum(c.phone)],txt);Q.i++;qRender();location.href=u};
+  $("qSkip").onclick=()=>{Q.i++;qRender()};
+  $("qClose").onclick=()=>$("qModal").classList.add("hidden");
+}
+function startQueue(list){
+  if(!list.length){toast("Select at least one customer.");return}
+  if(!$("pText").value.trim()){toast("Message is empty.");return}
+  Q={list:list.slice(),i:0};$("qModal").classList.remove("hidden");qRender();
+}
+function bindCustomers(){
+  const pick=id=>data.contacts.find(c=>c.id===id);
+  $("qcAdd").onclick=async()=>{try{await addContact($("qcName").value.trim(),$("qcPhone").value.trim());$("qcName").value=$("qcPhone").value="";refresh();msg("qcMsg","Saved ✔")}catch(e){msg("qcMsg",e.message)}};
+  $("qcOpen").onclick=()=>gotoPage("customers");
+  $("cuAdd").onclick=async()=>{try{await addContact($("cuName").value.trim(),$("cuPhone").value.trim());$("cuName").value=$("cuPhone").value="";refresh();msg("cuMsg","Saved ✔")}catch(e){msg("cuMsg",e.message)}};
+  $("cuImport").onclick=async()=>{try{const n=await mutate(()=>{let n=0;data.cards.forEach(c=>{if(c.phone&&PH_RE.test(c.phone)&&digits(c.phone).length>=7&&!data.contacts.some(x=>last10(x.phone)===last10(c.phone))){data.contacts.push({id:cuid(),name:c.note||"",phone:c.phone,createdAt:new Date().toISOString()});n++}});return n});refresh();toast(t("Imported {0} customers",n))}catch(e){msg("cuMsg",e.message)}};
+  $("custSearch").oninput=renderContacts;
+  $("custBody").onchange=e=>{const id=e.target.dataset&&e.target.dataset.id;if(!id)return;e.target.checked?selC.add(id):selC.delete(id);$("selCount").textContent=t("{0} selected",selC.size)};
+  $("custBody").onclick=e=>{const b=e.target.closest("[data-act]");if(!b)return;const c=pick(b.dataset.id);if(!c)return;
+    if(b.dataset.act==="send")startQueue([c]);
+    else if(b.dataset.act==="edit"){$("cuEName").value=c.name;$("cuEPhone").value=c.phone;msg("cuEMsg","");$("cuModal").classList.remove("hidden");
+      $("cuESave").onclick=async()=>{try{const nm=$("cuEName").value.trim(),ph=$("cuEPhone").value.trim();checkContact(nm,ph);await mutate(()=>{const x=data.contacts.find(z=>z.id===c.id);if(!x)throw new Error("Customer not found.");if(data.contacts.some(z=>z.id!==c.id&&last10(z.phone)===last10(ph)))throw new Error("This phone number is already saved.");x.name=nm;x.phone=ph});$("cuModal").classList.add("hidden");refresh()}catch(er){msg("cuEMsg",er.message)}};
+      $("cuECancel").onclick=()=>$("cuModal").classList.add("hidden")}
+    else openModal({title:"Delete this customer?",text:(c.name||"")+" "+c.phone,okText:"Delete",danger:true,onOk:async()=>{await mutate(()=>{data.contacts=data.contacts.filter(z=>z.id!==c.id)});selC.delete(c.id);refresh()}});
+  };
+  $("selAll").onclick=()=>{(renderContacts.shown||[]).forEach(c=>selC.add(c.id));renderContacts()};
+  $("selNone").onclick=()=>{selC.clear();renderContacts()};
+  $("sendSel").onclick=()=>startQueue(data.contacts.filter(c=>selC.has(c.id)));
+  $("sendAll").onclick=()=>{if(!data.contacts.length){toast("No customers yet. Add the first one above.");return}
+    openModal({title:"Send to ALL customers?",text:t("You will go through {0} customers, one tap each.",data.contacts.length),okText:"Start",onOk:async()=>{startQueue(data.contacts)}})};
+  $("sendGroup").onclick=()=>{const L=data.contacts.filter(c=>selC.has(c.id));if(!L.length){toast("Select at least one customer.");return}
+    location.href=smsUrl(L.map(c=>smsNum(c.phone)),personalize($("pText").value,"").replace(/^(Hi!|您好！)\n/,""))};
+  $("hChips").onclick=e=>{const b=e.target.closest("[data-h]");if(!b)return;pr.hol=b.dataset.h;buildPromo()};
+  document.querySelectorAll(".pl").forEach(b=>b.onclick=()=>{pr.lang=b.dataset.l;buildPromo()});
+  $("pAmt").oninput=()=>{if(!pr.edited)$("pText").value=promoText();renderPromo()};
+  $("pText").oninput=()=>{pr.edited=true};
+  buildPromo();
+}
+
 /* ---------- leaderboard (all accounts ranked by VIP XP) ---------- */
 const today=()=>new Date().toLocaleDateString("en-CA",{timeZone:"America/New_York"});
 const rewardFor=r=>r===1?300:r===2?200:r===3?100:(r>=4&&r<=10)?10:0;
@@ -587,8 +736,8 @@ function histText(h){const p=h.p;if(!p)return h.details||"";
   if(h.type==="cosmetic_purchase"&&SKINS[p.id])return t(SKINS[p.id].name);
   return h.details||""}
 function renderHistory(){$("historyBody").innerHTML=data.history.map(h=>`<tr><td>${h.createdAt?new Date(h.createdAt).toLocaleString(lang==="zh"?"zh-CN":"en-US"):"—"}</td><td>${esc(t(HT[h.type]||h.type||""))}</td><td>${esc(histText(h))}</td><td>${h.amount==null?"—":esc(String(h.amount))}</td><td>${esc(h.actorEmail||"")}</td></tr>`).join("")}
-function refresh(){renderStats();renderCards();renderHistory();renderTiers();renderBoard();renderTimeline()}
-function gotoPage(p){document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===p));document.querySelectorAll("main section").forEach(x=>x.classList.add("hidden"));$("page-"+p).classList.remove("hidden");renderTiers();if(p==="board")loadBoard();if(p==="timeline")renderTimeline()}
+function refresh(){renderStats();renderCards();renderHistory();renderTiers();renderBoard();renderTimeline();renderContacts()}
+function gotoPage(p){document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===p));document.querySelectorAll("main section").forEach(x=>x.classList.add("hidden"));$("page-"+p).classList.remove("hidden");renderTiers();if(p==="board")loadBoard();if(p==="timeline")renderTimeline();if(p==="customers")renderContacts()}
 
 $("createCardBtn").onclick=async()=>{
   try{unlockAudio();const code=$("newCode").value,amt=Number($("newAmount").value),note=$("newNote").value,ph=$("newPhone").value,em=$("newEmail").value;
@@ -654,6 +803,7 @@ $("importFile").onchange=e=>{
 $("langBtn").onclick=()=>{lang=lang==="zh"?"en":"zh";try{localStorage.setItem("amings_lang",lang)}catch(e){}applyLang();if(!$("appView").classList.contains("hidden"))refresh()};
 $("vipPanel").onclick=()=>gotoPage("vip");
 
+bindCustomers();
 applyLang();
 applySkin();showAuth();setTl("today");
 (async()=>{
