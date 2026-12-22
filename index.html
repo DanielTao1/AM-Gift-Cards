@@ -297,9 +297,6 @@
           <div class="stat"><span>Redeemed Cards</span><strong id="redeemedCards">—</strong></div>
           <div class="stat"><span>Outstanding Value</span><strong id="outstandingValue">—</strong></div>
         </div>
-        <div class="panel phonecard" id="phonePanel"><h3><span class="ring"><svg class="i3 sm" aria-hidden="true"><use href="#i-phone"/></svg></span> <span>Customer Phone Book</span></h3><small>Save customer phones · send holiday offers like -$10 OFF</small>
-          <div class="row" style="margin-top:12px"><div class="field"><label>Name</label><input id="qcName" placeholder="Customer name"></div><div class="field"><label>Phone</label><input id="qcPhone" type="tel" placeholder="412-555-0123"></div><button id="qcAdd">Save</button></div>
-          <div class="row" style="justify-content:space-between;align-items:center;margin-top:12px"><b id="qcCount" style="color:var(--gold2)"></b><button id="qcOpen" class="secondary">Open phone book & send offers</button></div><div id="qcMsg" class="msg"></div></div>
         <div class="panel vipclick" id="vipPanel"><h3>Store VIP Progress</h3><div class="row" style="justify-content:space-between"><div><small>Current level</small><h2 id="vipLevel" style="color:var(--gold2);margin:3px 0">VIP 0</h2></div><div style="text-align:right"><small>Total lifetime XP</small><h2 id="vipXp" style="margin:3px 0">0 XP</h2></div></div><div class="bar"><div id="xpBar"></div></div><small id="nextTierText">Next level: 100 XP</small><br><small>Tap to view all 30 VIP levels →</small></div>
         <div class="panel"><h3>VIP Level Rules</h3><div id="tierSummary"></div></div>
       </section>
@@ -373,8 +370,6 @@
           <div id="recList"></div>
           <div class="row" style="margin-top:8px"><button class="secondary hidden" id="recMore">Show more</button></div>
         </div>
-        <div class="panel phonecard"><h3><span class="ring"><svg class="i3 sm" aria-hidden="true"><use href="#i-phone"/></svg></span> <span>Add customer</span></h3>
-          <div class="row"><div class="field"><label>Name</label><input id="cuName" placeholder="Customer name"></div><div class="field"><label>Phone</label><input id="cuPhone" type="tel" placeholder="412-555-0123"></div><button id="cuAdd">Save</button></div><div id="cuMsg" class="msg"></div></div>
         <div class="panel"><h3>🎁 Holiday offer</h3>
           <div id="hChips" class="hchips"></div>
           <div class="row" style="margin-top:12px"><div class="field" style="max-width:150px"><label>Discount ($)</label><input id="pAmt" type="number" min="1" step="1" value="10"></div><div class="field"><label>Message language</label><div class="row" style="gap:6px"><button class="secondary pl on" data-l="en">English</button><button class="secondary pl" data-l="zh">中文</button></div></div></div>
@@ -941,7 +936,7 @@ function bindAlerts(){
 }
 function renderContacts(){
   if(!$("custBody"))return;
-  const all=data.contacts;$("qcCount").textContent="☎️ "+t("{0} customers saved",all.length);
+  const all=data.contacts;
   [...selC].forEach(id=>{if(!all.some(c=>c.id===id))selC.delete(id)});
   const q=($("custSearch").value||"").trim().toLowerCase(),qd=digits(q);
   const L=all.filter(c=>!q||c.name.toLowerCase().includes(q)||(qd&&digits(c.phone).includes(qd))).sort((a,b)=>(a.name?0:1)-(b.name?0:1)||a.name.localeCompare(b.name));
@@ -1183,9 +1178,6 @@ function startQueue(list){
 }
 function bindCustomers(){
   const pick=id=>data.contacts.find(c=>c.id===id);
-  $("qcAdd").onclick=async()=>{try{await addContact($("qcName").value.trim(),$("qcPhone").value.trim());$("qcName").value=$("qcPhone").value="";refresh();msg("qcMsg","Saved ✔");fxNote("ok","Customer saved")}catch(e){msg("qcMsg",e.message)}};
-  $("qcOpen").onclick=()=>gotoPage("customers");
-  $("cuAdd").onclick=async()=>{try{await addContact($("cuName").value.trim(),$("cuPhone").value.trim());$("cuName").value=$("cuPhone").value="";refresh();msg("cuMsg","Saved ✔");fxNote("ok","Customer saved")}catch(e){msg("cuMsg",e.message)}};
   $("custSearch").oninput=renderContacts;
   $("custBody").onchange=e=>{const id=e.target.dataset&&e.target.dataset.id;if(!id)return;e.target.checked?selC.add(id):selC.delete(id);$("selCount").textContent=t("{0} selected",selC.size)};
   $("custBody").onclick=e=>{const b=e.target.closest("[data-act]");if(!b)return;const c=pick(b.dataset.id);if(!c)return;
