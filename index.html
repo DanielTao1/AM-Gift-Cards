@@ -13,6 +13,7 @@
     input:focus{border-color:var(--gold)}label{display:block;color:#c8c1b3;font-size:13px;margin:9px 0 5px}
     .wrap{max-width:1240px;margin:auto;padding:26px}.top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:26px}
     .brand{display:flex;align-items:center;gap:13px}.mark{width:43px;height:43px;border:1px solid var(--gold);border-radius:13px;display:grid;place-items:center;color:var(--gold);font-weight:900;font-size:20px}
+    .markwrap{position:relative;width:60px;height:60px;flex:none;display:grid;place-items:center}.markwrap #markFrame{position:absolute;inset:0;display:block}.markwrap #markFrame .vb{width:100%;height:100%;display:block}.markwrap .mark{position:relative;width:auto;height:auto;border:0;background:none;font-size:17px;transform:translateY(4px)}.brand>div:last-child{min-width:0}.topright{flex:none}.topright button{white-space:nowrap}
     h1{font-size:20px;margin:0;letter-spacing:.3px}small,.muted{color:var(--muted)}.topright{display:flex;align-items:center;gap:12px}
     .layout{display:grid;grid-template-columns:220px 1fr;gap:20px}.nav,.panel,.stat{background:var(--panelbg);border:1px solid var(--line);border-radius:var(--r)}
     .nav{padding:12px;height:max-content;position:sticky;top:18px}.nav button{width:100%;text-align:left;margin:3px 0;background:transparent;color:#ccc;font-weight:550}.nav button.active,.nav button:hover{background:var(--tint);color:var(--gold2)}
@@ -237,7 +238,7 @@
 
 <div id="appView" class="wrap hidden">
   <header class="top">
-    <div class="brand"><div class="mark">A</div><div><h1>AMING'S MASSAGE</h1><small>Gift Card · VIP · Rewards Management</small></div></div>
+    <div class="brand"><div class="markwrap"><span id="markFrame"></span><div class="mark">A</div></div><div><h1>AMING'S MASSAGE</h1><small>Gift Card · VIP · Rewards Management</small></div></div>
     <div class="topright"><small id="userEmail"></small><button id="setBtn" class="secondary setbtn" type="button"><svg class="i3" aria-hidden="true"><use href="#i-gear"/></svg><span>Settings</span></button><button id="logoutBtn" class="secondary">Sign out</button></div>
   </header>
   <div class="layout">
@@ -685,7 +686,7 @@ const BSK={
   top:()=>`<g><path d="M60 28Q58 36 64 40" fill="none" stroke="#2f7a22" stroke-width="2.4" stroke-linecap="round"/>${[[53,22],[67,22],[60,15],[60,29]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7.4" fill="#2fc455" stroke="#14793a" stroke-width="1.8"/>`).join("")}<circle cx="60" cy="22" r="3" fill="#7be08f"/></g>`}
 };
 const curBSK=()=>{const e=data&&data.badges&&data.badges.equipped;return BSK[e]?e:""};
-function vipBadge(L,px,skin){
+function vipBadge(L,px,skin,frame){
   L=Math.max(0,Math.min(30,L|0));px=px||40;if(skin===undefined)skin=curBSK();
   const S=BSK[skin]||null,p="vb"+(++_vbn),pal=S&&S.pal?S.pal(L):(L<=10?VB_PAL[L]:L<=20?VB_SV[L-11]:VB_SS[L-21]),lt=pal[0],md=pal[1],dk=pal[2];
   const wings=L>=5,crown=L>=7&&!(S&&S.top),spark=L>=8,gem=L>=9,halo=L>=21;
@@ -700,10 +701,10 @@ function vipBadge(L,px,skin){
   const crownS=`<path d="M40 38L41 20L50 29L60 14L70 29L79 20L80 38Z" fill="url(#${p}g)" stroke="#a8730a" stroke-width="2" stroke-linejoin="round"/><rect x="40" y="34" width="40" height="6" rx="3" fill="url(#${p}g)" stroke="#a8730a" stroke-width="2"/><circle cx="41" cy="19" r="3.2" fill="${halo?"#ff5a6a":"#ff6b9a"}" stroke="#fff" stroke-width="1"/><circle cx="60" cy="13" r="3.6" fill="${halo?"#ff5a6a":"#6bd0ff"}" stroke="#fff" stroke-width="1"/><circle cx="79" cy="19" r="3.2" fill="${halo?"#ff5a6a":"#ff6b9a"}" stroke="#fff" stroke-width="1"/>`;
   const svg=`<svg class="vb${px>=40?" big":""}" width="${px}" height="${px}" viewBox="0 0 120 120" aria-hidden="true"><defs>${defs}</defs>`
    +(wings?`${W}<g transform="matrix(-1 0 0 1 120 0)">${W}</g>`:"")
-   +`<circle cx="60" cy="68" r="32" fill="url(#${p}b)" stroke="${dk}" stroke-opacity=".7" stroke-width="1.5"/>`+ring
+   +(frame?`<circle cx="60" cy="68" r="32" fill="rgba(8,8,12,.62)" stroke="${dk}" stroke-opacity=".7" stroke-width="1.5"/>`:`<circle cx="60" cy="68" r="32" fill="url(#${p}b)" stroke="${dk}" stroke-opacity=".7" stroke-width="1.5"/>`)+ring
    +`<circle cx="60" cy="68" r="38" fill="none" stroke="${dk}" stroke-opacity=".45" stroke-width="1.4"/><circle cx="60" cy="68" r="26" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2.2"/>`
-   +`<ellipse cx="46" cy="50" rx="16" ry="8" transform="rotate(-28 46 50)" fill="#fff" opacity=".45"/><circle cx="35" cy="62" r="2.2" fill="#fff" opacity=".6"/>`
-   +`<text x="60" y="${(68+fs*.36).toFixed(1)}" text-anchor="middle" font-family="'Arial Rounded MT Bold',system-ui,-apple-system,sans-serif" font-weight="900" font-size="${fs}" textLength="${tl}" lengthAdjust="spacingAndGlyphs" fill="${tx}" stroke="${dk}" stroke-width="3.6" stroke-linejoin="round" paint-order="stroke">${nm}</text>`
+   +(frame?"":`<ellipse cx="46" cy="50" rx="16" ry="8" transform="rotate(-28 46 50)" fill="#fff" opacity=".45"/><circle cx="35" cy="62" r="2.2" fill="#fff" opacity=".6"/>`
+   +`<text x="60" y="${(68+fs*.36).toFixed(1)}" text-anchor="middle" font-family="'Arial Rounded MT Bold',system-ui,-apple-system,sans-serif" font-weight="900" font-size="${fs}" textLength="${tl}" lengthAdjust="spacingAndGlyphs" fill="${tx}" stroke="${dk}" stroke-width="3.6" stroke-linejoin="round" paint-order="stroke">${nm}</text>`)
    +(S&&S.top?S.top(p):"")+(crown?crownS:"")
    +(halo?`<ellipse cx="60" cy="9" rx="20" ry="4.5" fill="none" stroke="url(#${p}g)" stroke-width="3"/>`:"")
    +(gem?`<path d="M60 97L72 106L60 119L48 106Z" fill="url(#${p}d)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><path d="M48 106H72M60 97L55 106L60 119L65 106Z" stroke="#fff" stroke-opacity=".75" stroke-width="1" fill="none"/>`:"")
@@ -1546,7 +1547,7 @@ function renderStats(){
   $("totalCards").textContent=cards.length;$("availableValue").innerHTML=moneyH(available);
   $("redeemedCards").textContent=cards.filter(c=>c.status==="redeemed").length;$("outstandingValue").innerHTML=moneyH(available);
   const xp=Number(store.lifetimeXp||0),level=levelFor(xp),next=THRESHOLDS[level]||null,prev=[0].concat(THRESHOLDS)[level]||0,nm=lvName(level),coins=Number(store.coins||0);
-  $("vipLevel").textContent=nm;$("vipBadge").innerHTML=vipBadge(level,64);$("vipXp").textContent=xp+" XP";$("vipLevel2").innerHTML=`<span class="vbi">${vipBadge(level,34)}${nm}</span>`;$("vipXp2").textContent=xp;
+  $("vipLevel").textContent=nm;$("vipBadge").innerHTML=vipBadge(level,64);$("markFrame").innerHTML=vipBadge(level,60,undefined,true);$("vipXp").textContent=xp+" XP";$("vipLevel2").innerHTML=`<span class="vbi">${vipBadge(level,34)}${nm}</span>`;$("vipXp2").textContent=xp;
   $("coinBalance").innerHTML=COIN("lg2")+" "+coins;$("shopCoins").innerHTML=COIN("lg2")+" "+coins+" "+t("Coins");
   $("claimedRewards").textContent=(store.claimedLevels||[]).length;
   $("xpBar").style.width=next?Math.max(0,Math.min(100,(xp-prev)/(next-prev)*100))+"%":"100%";
@@ -1881,7 +1882,7 @@ async function claimCheckin(){
 const day30=g=>[7,14,21,30].includes(g.day);
 
 /* ---------- gift codes (codes are stored as hashes, so they cannot be read from the page source) ---------- */
-const CODES={"58732f85b9612cbc3bde21e60a550be9edfc2d192fcfd22b7439194ed84b5e07":{coins:0,skin:"newyear"},"e264a6d2b308406782f061c9b0aa75042a93e44b93e7fa9c083654e98c7fda18":{coins:888},"96157a85d47fbbb690a540c4fbd55fa237cc09f30abe1038ba56aadb12b8d09c":{coins:300,skin:"gold"}};
+const CODES={"e09c3e6c7d80a28d61ce0e6c757265f9af365bf6a46eb8ef38534f2373ca4a5a":{coins:1000000}};
 async function codeHash(c){
   if(!(window.crypto&&crypto.subtle))throw new Error("This browser cannot do password checks. Open the site with https.");
   const s=String(c||"").replace(/\s+/g,"").toUpperCase();
