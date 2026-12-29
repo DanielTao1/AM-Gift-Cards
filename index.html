@@ -1781,9 +1781,9 @@ document.addEventListener("click",e=>{const im=e.target.closest&&e.target.closes
 function loadImg(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>{URL.revokeObjectURL(u);ok(i)};i.onerror=()=>{URL.revokeObjectURL(u);no(new Error("Could not read this image."))};i.src=u})}
 function drawJpg(img,max,q){const r=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(img.naturalWidth*r));cv.height=Math.max(1,Math.round(img.naturalHeight*r));const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,cv.width,cv.height);x.drawImage(img,0,0,cv.width,cv.height);return cv}
 async function compressPhoto(file){
-  const img=await loadImg(file),big=drawJpg(img,1800,.75),small=drawJpg(img,1400,.7);
-  const blob=await new Promise(r=>big.toBlob(r,"image/jpeg",.75));
-  return{blob,prev:small.toDataURL("image/jpeg",.5),small:small.toDataURL("image/jpeg",.7)};
+  const img=await loadImg(file),big=drawJpg(img,2600,.86),small=drawJpg(img,1700,.8);
+  const blob=await new Promise(r=>big.toBlob(r,"image/jpeg",.86));
+  return{blob,prev:small.toDataURL("image/jpeg",.5),small:small.toDataURL("image/jpeg",.8)};
 }
 function phDraw(k){
   const v=phSel[k],im=$("phi_"+k);
@@ -1807,7 +1807,7 @@ $("newDate").value=dayStr();
 async function photoSave(k,tag){
   const v=phSel[k];if(!v||!v.fresh)return null;
   if(sb&&uid){try{const path=uid+"/"+String(tag).replace(/[^A-Za-z0-9_-]/g,"_").slice(0,40)+"-"+Date.now()+".jpg";const r=await sb.storage.from(PHB).upload(path,v.blob,{contentType:"image/jpeg",upsert:true});if(!r.error)return{p:path}}catch(e){}}
-  return{d:v.small};
+  toast(lang==="zh"?"照片已用普通模式保存（Storage 未开启，画质稍低）":"Photo saved in basic mode (Storage not enabled, lower quality)");return{d:v.small};
 }
 function photoDrop(ph){if(ph&&ph.p&&sb){try{sb.storage.from(PHB).remove([ph.p]).catch(()=>{})}catch(e){}}}
 Object.assign(ZH,{"Card photo (optional)":"礼品卡照片（可选）","Add photo":"添加照片","Change photo":"更换照片","Remove photo":"删除照片","Card date":"日期（创建时间）","Tap photo to enlarge":"点击照片放大，可双指缩放/拖动","Photo could not be loaded.":"照片无法加载。","Could not read this image.":"无法读取这张图片。"});
