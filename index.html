@@ -22,7 +22,7 @@
     .panel{padding:19px;margin-bottom:16px}.panel h3{margin:0 0 14px;font-size:16px}.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.field{flex:1;min-width:150px}
     table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:12px 9px;border-bottom:1px solid #2b2b2b;white-space:nowrap}th{color:#c8b98f;font-weight:650}td{color:#e8e5df}.tablewrap{overflow:auto}
     .pill{display:inline-block;padding:4px 9px;border-radius:30px;background:#26392d;color:#9ee0b3;font-size:12px}.pill.used{background:#3b3030;color:#e9a6a6}
-    .phbox{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.phbox button{width:auto}.phprev{width:100%;max-height:220px;object-fit:contain;border-radius:12px;background:#0006;border:1px solid var(--line,#ffffff22)}.cphoto{margin:14px 0 4px}.cphoto img{width:100%;max-height:340px;object-fit:contain;border-radius:14px;background:#0007;cursor:zoom-in;display:block}.cphoto small{display:block;margin-top:6px;color:var(--muted)}#phLb{position:fixed;inset:0;z-index:95;background:#000d;display:flex;align-items:center;justify-content:center;padding:12px;cursor:zoom-out}#phLb img{max-width:100%;max-height:100%;border-radius:10px}
+    .phbox{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.phbox button{width:auto}.phprev{width:100%;max-height:220px;object-fit:contain;border-radius:12px;background:#0006;border:1px solid var(--line,#ffffff22)}.cphoto{margin:14px 0 4px}.cphoto img{width:100%;max-height:340px;object-fit:contain;border-radius:14px;background:#0007;cursor:zoom-in;display:block}.cphoto small{display:block;margin-top:6px;color:var(--muted)}#phLb{position:fixed;inset:0;z-index:95;background:#000;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}#phLb img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;-webkit-user-drag:none;pointer-events:none}#phLb .lbb{position:absolute;right:12px;top:12px;display:flex;gap:8px;z-index:2}#phLb .lbb button{width:46px;height:46px;padding:0;font-size:24px;border-radius:50%}
     .hidden{display:none!important}.auth{max-width:430px;margin:8vh auto;padding:28px}.auth h2{margin-top:0}.msg{min-height:22px;color:var(--gold2);font-size:13px;margin-top:9px}
     .bar{height:10px;border-radius:20px;background:#303030;overflow:hidden;margin:12px 0}.bar>div{height:100%;background:linear-gradient(90deg,var(--bar1),var(--gold2));width:0}
     .vb{display:inline-block;vertical-align:middle;flex:none}.vb.big{filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
@@ -1760,13 +1760,30 @@ async function photoUrl(path){
 async function hydPhotos(root){
   for(const im of root.querySelectorAll("img.cph[data-pp]")){const u=await photoUrl(im.dataset.pp);if(u){im.src=u;im.removeAttribute("data-pp")}else im.alt=t("Photo could not be loaded.")}
 }
-document.addEventListener("click",e=>{const im=e.target.closest&&e.target.closest("img.cph");if(!im||!im.src)return;const d=document.createElement("div");d.id="phLb";d.innerHTML='<img alt="">';d.firstChild.src=im.src;d.onclick=()=>d.remove();document.body.appendChild(d)});
+function openLb(src){
+  const d=document.createElement("div");d.id="phLb";d.innerHTML='<img alt=""><div class="lbb"><button type="button" class="secondary" data-a="in">+</button><button type="button" class="secondary" data-a="out">−</button><button type="button" data-a="x">✕</button></div>';
+  document.body.appendChild(d);const im=d.querySelector("img");let sc=1,fit=1,x=0,y=0;const W=()=>d.clientWidth,H=()=>d.clientHeight;
+  const ap=()=>{im.style.transform=`translate(${x}px,${y}px) scale(${sc})`};
+  const clamp=()=>{const w=im.naturalWidth*sc,h=im.naturalHeight*sc;x=w<=W()?(W()-w)/2:Math.min(0,Math.max(W()-w,x));y=h<=H()?(H()-h)/2:Math.min(0,Math.max(H()-h,y))};
+  const zoomAt=(ns,cx,cy)=>{ns=Math.min(fit*8,Math.max(fit,ns));x=cx-(cx-x)*ns/sc;y=cy-(cy-y)*ns/sc;sc=ns;clamp();ap()};
+  im.onload=()=>{fit=Math.min(W()/im.naturalWidth,H()/im.naturalHeight);sc=fit;clamp();ap()};im.src=src;
+  const P=new Map();let d0=0,s0=1,last=0;
+  d.onpointerdown=e=>{if(e.target.closest(".lbb"))return;d.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===2){const[a,b]=[...P.values()];d0=Math.hypot(a[0]-b[0],a[1]-b[1]);s0=sc}
+    const n=Date.now();if(P.size===1&&n-last<300){zoomAt(sc>fit*1.2?fit:fit*3,e.clientX,e.clientY)}last=n};
+  d.onpointermove=e=>{if(!P.has(e.pointerId))return;const o=P.get(e.pointerId);
+    if(P.size===2){P.set(e.pointerId,[e.clientX,e.clientY]);const[a,b]=[...P.values()],dd=Math.hypot(a[0]-b[0],a[1]-b[1]);if(d0)zoomAt(s0*dd/d0,(a[0]+b[0])/2,(a[1]+b[1])/2)}
+    else{x+=e.clientX-o[0];y+=e.clientY-o[1];P.set(e.pointerId,[e.clientX,e.clientY]);clamp();ap()}};
+  d.onpointerup=d.onpointercancel=e=>{P.delete(e.pointerId);d0=0};
+  d.onwheel=e=>{e.preventDefault();zoomAt(sc*(e.deltaY<0?1.2:1/1.2),e.clientX,e.clientY)};
+  d.querySelector(".lbb").onclick=e=>{const a=e.target.closest("button");if(!a)return;if(a.dataset.a==="x")d.remove();else zoomAt(sc*(a.dataset.a==="in"?1.5:1/1.5),W()/2,H()/2)};
+}
+document.addEventListener("click",e=>{const im=e.target.closest&&e.target.closest("img.cph");if(im&&im.src)openLb(im.src)});
 function loadImg(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>{URL.revokeObjectURL(u);ok(i)};i.onerror=()=>{URL.revokeObjectURL(u);no(new Error("Could not read this image."))};i.src=u})}
 function drawJpg(img,max,q){const r=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(img.naturalWidth*r));cv.height=Math.max(1,Math.round(img.naturalHeight*r));const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,cv.width,cv.height);x.drawImage(img,0,0,cv.width,cv.height);return cv}
 async function compressPhoto(file){
-  const img=await loadImg(file),big=drawJpg(img,1000,.6),small=drawJpg(img,520,.5);
-  const blob=await new Promise(r=>big.toBlob(r,"image/jpeg",.6));
-  return{blob,prev:big.toDataURL("image/jpeg",.6),small:small.toDataURL("image/jpeg",.5)};
+  const img=await loadImg(file),big=drawJpg(img,1800,.75),small=drawJpg(img,1400,.7);
+  const blob=await new Promise(r=>big.toBlob(r,"image/jpeg",.75));
+  return{blob,prev:small.toDataURL("image/jpeg",.5),small:small.toDataURL("image/jpeg",.7)};
 }
 function phDraw(k){
   const v=phSel[k],im=$("phi_"+k);
@@ -1793,7 +1810,7 @@ async function photoSave(k,tag){
   return{d:v.small};
 }
 function photoDrop(ph){if(ph&&ph.p&&sb){try{sb.storage.from(PHB).remove([ph.p]).catch(()=>{})}catch(e){}}}
-Object.assign(ZH,{"Card photo (optional)":"礼品卡照片（可选）","Add photo":"添加照片","Change photo":"更换照片","Remove photo":"删除照片","Card date":"日期（创建时间）","Tap photo to enlarge":"点击照片放大","Photo could not be loaded.":"照片无法加载。","Could not read this image.":"无法读取这张图片。"});
+Object.assign(ZH,{"Card photo (optional)":"礼品卡照片（可选）","Add photo":"添加照片","Change photo":"更换照片","Remove photo":"删除照片","Card date":"日期（创建时间）","Tap photo to enlarge":"点击照片放大，可双指缩放/拖动","Photo could not be loaded.":"照片无法加载。","Could not read this image.":"无法读取这张图片。"});
 $("createCardBtn").onclick=async()=>{
   try{unlockAudio();const code=$("newCode").value,amt=Number($("newAmount").value),note=$("newNote").value,ph=$("newPhone").value,em=$("newEmail").value,ty=ctSel.new;
     if(!ty)throw new Error("Choose the card type.");
